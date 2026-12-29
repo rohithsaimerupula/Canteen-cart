@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Smart Canteen Hub — VIIT Campus Ordering</title>
-  <link rel="stylesheet" href="/static/styles.css?v=20" />
+  <link rel="stylesheet" href="/static/styles.css?v=18" />
 </head>
 <body data-page="student">
   <!-- Editorial Opening Intro Splash -->
@@ -117,31 +117,32 @@
   </header>
 
   <main class="container">
-    <!-- Slim Swiggy/Zomato-style Canteen Bar -->
-    <section class="slim-canteen-bar">
-      <div id="canteen-strip" class="slim-canteen-tabs"></div>
-      <div class="slim-canteen-meta">
-        <span id="fastest-canteen-pill" class="pill pill-ready">Fastest: —</span>
-        <button id="view-canteen-photo-btn" class="btn btn-sm btn-ghost" type="button">Canteen Photos</button>
+    <!-- Sleek Campus Hub Hero (No boxy shops) -->
+    <section class="campus-hero">
+      <div class="campus-hero-head">
+        <div>
+          <strong style="font-size: 15px;">VIIT Live Campus Break Pulse</strong>
+          <span id="fastest-canteen-pill" class="pill pill-ready" style="margin-left: 8px;">Checking fastest queue...</span>
+        </div>
+        <span id="selected-canteen-badge" class="pill pill-completed mono">Loading...</span>
       </div>
-    </section>
 
-    <!-- Canteen Photo Lightbox Modal -->
-    <div id="canteen-photo-modal" class="modal-backdrop">
-      <div class="modal-card" style="max-width:640px;padding:14px;">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-          <strong id="hero-3d-canteen-name" class="mono">ANNAPURNA CANTEEN</strong>
-          <div style="display:flex;gap:6px;">
-            <button id="switch-angle-btn" class="btn btn-sm btn-ghost" type="button">Next Angle</button>
-            <button id="close-photo-modal-btn" class="btn btn-sm btn-primary" type="button">Close</button>
+      <div class="hero-split">
+        <div id="campus-3d-wrap" class="campus-3d-stage">
+          <img id="canteen-photo" class="cine-media cine-kenburns" alt="Annapurna Canteen People-Free View" />
+          <div id="canteen-placeholder" class="cine-placeholder hidden"></div>
+          <div class="cine-overlay">
+            <div>
+              <span id="hero-3d-canteen-name" class="mono" style="font-weight:800;font-size:13px;letter-spacing:0.04em;">ANNAPURNA CANTEEN</span>
+            </div>
+            <div style="display:flex;gap:6px;">
+              <button id="switch-angle-btn" class="btn btn-sm" style="background:rgba(255,255,255,0.92);min-height:28px;padding:3px 9px;font-size:11px;" type="button">Next Angle</button>
+            </div>
           </div>
         </div>
-        <div style="position:relative;height:300px;border-radius:12px;overflow:hidden;background:#141413;">
-          <img id="canteen-photo" class="cine-media cine-kenburns" alt="Canteen View" />
-          <div id="canteen-placeholder" class="cine-placeholder hidden"></div>
-        </div>
+        <div id="canteen-strip" class="canteen-strip"></div>
       </div>
-    </div>
+    </section>
 
     <!-- View Tabs -->
     <div class="view-tabs">
@@ -309,6 +310,6 @@
   <div id="toast" class="toast"></div>
 
   <script src="/static/vendor/three.min.js"></script>
-  <script src="/static/app.js?v=20"></script>
+  <script src="/static/app.js?v=17"></script>
 </body>
 </html>

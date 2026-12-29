@@ -147,19 +147,6 @@ const cineState = {
 function initCampus3D() {
   if (cineState.initialized) return;
   const nextBtn = document.getElementById("switch-angle-btn");
-  const photoModal = document.getElementById("canteen-photo-modal");
-  const openPhotoBtn = document.getElementById("view-canteen-photo-btn");
-  const closePhotoBtn = document.getElementById("close-photo-modal-btn");
-
-  if (openPhotoBtn && photoModal) {
-    openPhotoBtn.addEventListener("click", () => {
-      update3DAccentForCanteen();
-      photoModal.classList.add("open");
-    });
-  }
-  if (closePhotoBtn && photoModal) {
-    closePhotoBtn.addEventListener("click", () => photoModal.classList.remove("open"));
-  }
 
   if (nextBtn) {
     nextBtn.addEventListener("click", () => {
@@ -425,6 +412,8 @@ async function loadCanteens() {
     }
     const active = canteens.find((c) => c.id === selectedCanteenId);
     if (active) {
+      document.getElementById("selected-canteen-badge").textContent =
+        `${active.name} · ~${active.estimated_wait_mins}m wait`;
       update3DAccentForCanteen();
     }
   } catch (err) {
@@ -436,14 +425,24 @@ function renderCanteenStrip() {
   const strip = document.getElementById("canteen-strip");
   if (!strip) return;
   strip.innerHTML = canteens
-    .map(
-      (c) => `<button class="slim-canteen-tab ${c.id === selectedCanteenId ? "active" : ""}" data-cid="${c.id}" type="button">
-        <span>${c.name}</span>
-        <span class="tab-wait">~${c.estimated_wait_mins}m</span>
-      </button>`
-    )
+    .map((c) => {
+      const loadPct = Math.min(100, Math.max(12, c.active_orders * 18));
+      const barColor = c.active_orders >= 5 ? "var(--red)" : c.active_orders >= 2 ? "var(--amber)" : "var(--green)";
+      return `<button class="canteen-card ${c.id === selectedCanteenId ? "active" : ""}" data-cid="${c.id}" type="button">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+          <div class="canteen-card-title">${c.name}</div>
+          <span class="pill ${c.is_open ? "pill-ready" : "pill-cancelled"}">${c.is_open ? "OPEN" : "CLOSED"}</span>
+        </div>
+        <div class="canteen-card-loc">${c.location}</div>
+        <div class="queue-meter"><div class="queue-meter-fill" style="width:${loadPct}%;background:${barColor};"></div></div>
+        <div class="canteen-card-meta">
+          <span>${c.active_orders} in queue · ~${c.estimated_wait_mins}m</span>
+          <span>${c.available_items} items</span>
+        </div>
+      </button>`;
+    })
     .join("");
-  strip.querySelectorAll(".slim-canteen-tab").forEach((btn) => {
+  strip.querySelectorAll(".canteen-card").forEach((btn) => {
     btn.addEventListener("click", () => selectCanteen(Number(btn.dataset.cid)));
   });
 }
@@ -452,7 +451,12 @@ async function selectCanteen(cid) {
   if (cid === selectedCanteenId) return;
   selectedCanteenId = cid;
   renderCanteenStrip();
-  update3DAccentForCanteen();
+  const active = canteens.find((c) => c.id === selectedCanteenId);
+  if (active) {
+    document.getElementById("selected-canteen-badge").textContent =
+      `${active.name} · ~${active.estimated_wait_mins}m wait`;
+    update3DAccentForCanteen();
+  }
   await loadMenu();
 }
 
