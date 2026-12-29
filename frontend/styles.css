@@ -316,6 +316,15 @@ body.lite-mode .campus-3d-stage {
 
 body.lite-mode .hero-split {
   grid-template-columns: 1fr;
+  padding: 12px 14px;
+}
+
+@media (min-width: 720px) {
+  body.lite-mode .canteen-strip {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
 }
 
 /* Canteen Selector Cards */
