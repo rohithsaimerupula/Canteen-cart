@@ -278,7 +278,13 @@ body {
 }
 
 .cine-kenburns {
+  will-change: transform;
   animation: kenBurnsPan 16s ease-in-out infinite alternate;
+}
+
+body.lite-mode .cine-kenburns,
+body.lite-mode .menu-card {
+  animation: none !important;
 }
 
 @keyframes kenBurnsPan {

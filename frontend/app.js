@@ -16,6 +16,7 @@ let selectedCategory = "All";
 let vegOnly = false;
 let rescueOnly = false;
 let activeGroup = null;
+let allMenuCache = [];
 let menuItems = [];
 let myOrders = [];
 let lastKnownStatuses = {};
@@ -284,11 +285,10 @@ async function initStudentPage() {
     await loadMyOrders();
   }
 
-  // Live 8-second polling (keeps remote Supabase fast)
+  // Live 8-second polling (skips when tab is hidden)
   setInterval(async () => {
-    if (!authToken || currentUser?.role !== "student") return;
-    await loadCanteens();
-    await loadMyOrders(true);
+    if (document.hidden || !authToken || currentUser?.role !== "student") return;
+    await Promise.all([loadCanteens(), loadMyOrders(true)]);
   }, 8000);
 }
 
@@ -439,14 +439,21 @@ async function selectCanteen(cid) {
   await loadMenu();
 }
 
-async function loadMenu() {
+async function loadMenu(forceFetch = false) {
   if (!selectedCanteenId) return;
-  const search = encodeURIComponent(document.getElementById("search-input").value.trim());
-  const cat = encodeURIComponent(selectedCategory);
   try {
-    menuItems = await apiFetch(
-      `/api/menu?canteen_id=${selectedCanteenId}&category=${cat}&search=${search}&veg_only=${vegOnly}&rescue_only=${rescueOnly}`
-    );
+    if (forceFetch || !allMenuCache.length) {
+      allMenuCache = await apiFetch("/api/menu");
+    }
+    const q = (document.getElementById("search-input").value || "").trim().toLowerCase();
+    menuItems = allMenuCache.filter((m) => {
+      if (m.canteen_id !== selectedCanteenId) return false;
+      if (selectedCategory !== "All" && m.category !== selectedCategory) return false;
+      if (vegOnly && !m.is_veg) return false;
+      if (rescueOnly && !m.is_rescue) return false;
+      if (q && !m.name.toLowerCase().includes(q)) return false;
+      return true;
+    });
     renderMenuGrid();
   } catch (err) {
     showToast(err.message);
@@ -655,7 +662,7 @@ async function placeOrder() {
     renderCartDrawer();
     document.getElementById("cart-drawer-backdrop").classList.remove("open");
     showToast(`Order placed! Token: ${order.token_code}`);
-    await loadMenu();
+    await loadMenu(true);
     await loadMyOrders();
     switchTab("tracker");
   } catch (err) {

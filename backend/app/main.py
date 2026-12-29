@@ -8,6 +8,7 @@ import io
 from pathlib import Path
 import random
 import secrets
+import time
 from typing import List, Optional
 
 from fastapi import Depends, FastAPI, HTTPException, Query, Response, status
@@ -88,6 +89,15 @@ app = FastAPI(
 
 if FRONTEND_DIR.exists():
     app.mount("/static", StaticFiles(directory=str(FRONTEND_DIR)), name="static")
+
+_CACHE_TTL = 5.0
+_canteens_cache = {"ts": 0.0, "data": None}
+_menu_cache = {"ts": 0.0, "data": None}
+
+
+def _invalidate_caches() -> None:
+    _canteens_cache["ts"] = 0.0
+    _menu_cache["ts"] = 0.0
 
 
 # ---------------------------------------------------------------------------
@@ -254,6 +264,10 @@ def get_me(user: User = Depends(get_current_user)):
 
 @app.get("/api/canteens", response_model=List[CanteenOut])
 def list_canteens(db: Session = Depends(get_db)):
+    now_ts = time.monotonic()
+    if _canteens_cache["data"] is not None and (now_ts - _canteens_cache["ts"]) < _CACHE_TTL:
+        return _canteens_cache["data"]
+
     canteens = db.query(Canteen).order_by(Canteen.id.asc()).all()
     active_rows = (
         db.query(Order.canteen_id, func.count(Order.id))
@@ -286,6 +300,8 @@ def list_canteens(db: Session = Depends(get_db)):
                 available_items=available_items,
             )
         )
+    _canteens_cache["data"] = results
+    _canteens_cache["ts"] = now_ts
     return results
 
 
@@ -341,6 +357,7 @@ def create_menu_item(
     )
     db.add(item)
     db.commit()
+    _invalidate_caches()
     db.refresh(item)
     item = db.query(MenuItem).options(joinedload(MenuItem.canteen)).filter(MenuItem.id == item.id).first()
     return _menu_item_out(item)
@@ -381,6 +398,7 @@ def update_menu_item(
         item.image_url = payload.image_url.strip() or None
 
     db.commit()
+    _invalidate_caches()
     db.refresh(item)
     return _menu_item_out(item)
 
@@ -489,6 +507,7 @@ def place_order(
         )
         db.add(order)
         db.commit()
+        _invalidate_caches()
     except HTTPException:
         db.rollback()
         raise
@@ -632,6 +651,7 @@ def update_order_status(
 
     order.status = payload.status
     db.commit()
+    _invalidate_caches()
     db.refresh(order)
     return _order_out(order)
 
@@ -977,6 +997,8 @@ def checkout_group_cart(
         gc.is_closed = True
         db.add(order)
         db.commit()
+        _invalidate_caches()
+        _invalidate_caches()
     except HTTPException:
         db.rollback()
         raise
