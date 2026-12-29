@@ -64,19 +64,28 @@ else:
     _ssl_ctx.verify_mode = ssl.CERT_NONE
     _pg_args = {"ssl_context": _ssl_ctx, "timeout": 8}
 
-    if os.environ.get("VERCEL"):
+    try:
+        if os.environ.get("VERCEL"):
+            engine = create_engine(
+                SQLALCHEMY_DATABASE_URL,
+                poolclass=NullPool,
+                connect_args=_pg_args,
+            )
+        else:
+            engine = create_engine(
+                SQLALCHEMY_DATABASE_URL,
+                pool_pre_ping=True,
+                pool_size=5,
+                max_overflow=10,
+                connect_args=_pg_args,
+            )
+    except Exception as exc:
+        print(f"[database] Falling back to SQLite because DATABASE_URL failed: {exc}")
+        SQLALCHEMY_DATABASE_URL = f"sqlite:///{DB_PATH.as_posix()}"
+        IS_SQLITE = True
         engine = create_engine(
             SQLALCHEMY_DATABASE_URL,
-            poolclass=NullPool,
-            connect_args=_pg_args,
-        )
-    else:
-        engine = create_engine(
-            SQLALCHEMY_DATABASE_URL,
-            pool_pre_ping=True,
-            pool_size=5,
-            max_overflow=10,
-            connect_args=_pg_args,
+            connect_args={"check_same_thread": False, "timeout": 15},
         )
 
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
