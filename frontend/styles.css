@@ -197,24 +197,40 @@ body {
   padding: 18px 16px;
 }
 
-/* 3D Campus Hero */
+/* Campus Hero */
 .campus-hero {
   background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 16px;
+  border: 1px solid var(--border-strong);
+  border-radius: 18px;
   overflow: hidden;
   margin-bottom: 18px;
-  box-shadow: var(--shadow);
+  box-shadow: 0 10px 30px rgba(20, 20, 19, 0.07);
 }
 
 .campus-hero-head {
-  padding: 12px 16px;
-  border-bottom: 1px solid var(--border);
+  padding: 13px 18px;
+  background: linear-gradient(135deg, #123828 0%, #1d4e38 100%);
+  color: #ffffff;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
   flex-wrap: wrap;
+}
+
+.live-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #4ade80;
+  box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.7);
+  animation: liveDotPulse 1.8s infinite;
+}
+
+@keyframes liveDotPulse {
+  0% { box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.7); }
+  70% { box-shadow: 0 0 0 8px rgba(74, 222, 128, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(74, 222, 128, 0); }
 }
 
 .hero-split {
@@ -329,21 +345,56 @@ body.lite-mode .hero-split {
 .canteen-card {
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 11px 14px;
+  border-radius: 13px;
+  padding: 10px 12px;
   text-align: left;
   cursor: pointer;
-  transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
 }
 
 .canteen-card:hover {
   transform: translateY(-2px);
-  border-color: var(--ink);
+  border-color: #143828;
 }
 
 .canteen-card.active {
-  border: 2px solid var(--ink);
-  box-shadow: 0 4px 0 var(--ink);
+  background: #143828;
+  color: #ffffff;
+  border-color: #143828;
+  box-shadow: 0 8px 20px rgba(20, 56, 40, 0.24);
+}
+
+.canteen-card.active .canteen-card-loc {
+  color: #cfe0d7;
+}
+
+.canteen-card.active .queue-meter {
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.canteen-card-thumb {
+  width: 54px;
+  height: 54px;
+  border-radius: 10px;
+  overflow: hidden;
+  flex-shrink: 0;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  background: var(--surface-alt);
+  display: grid;
+  place-items: center;
+  font-family: var(--mono);
+  font-weight: 800;
+  font-size: 14px;
+  color: var(--ink);
+}
+
+.canteen-card-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .canteen-card-title {

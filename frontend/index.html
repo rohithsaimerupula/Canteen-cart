@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Smart Canteen Hub — VIIT Campus Ordering</title>
-  <link rel="stylesheet" href="/static/styles.css?v=18" />
+  <link rel="stylesheet" href="/static/styles.css?v=19" />
 </head>
 <body data-page="student">
   <!-- Editorial Opening Intro Splash -->
@@ -117,14 +117,15 @@
   </header>
 
   <main class="container">
-    <!-- Sleek Campus Hub Hero (No boxy shops) -->
+    <!-- Sleek Campus Hub Hero -->
     <section class="campus-hero">
       <div class="campus-hero-head">
-        <div>
-          <strong style="font-size: 15px;">VIIT Live Campus Break Pulse</strong>
-          <span id="fastest-canteen-pill" class="pill pill-ready" style="margin-left: 8px;">Checking fastest queue...</span>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <span class="live-dot"></span>
+          <strong style="font-size: 15px;letter-spacing:-0.01em;">VIIT Live Campus Break Pulse</strong>
+          <span id="fastest-canteen-pill" class="pill pill-ready" style="background:rgba(255,255,255,0.14);color:#f4b787;border-color:rgba(244,183,135,0.35);">Checking fastest queue...</span>
         </div>
-        <span id="selected-canteen-badge" class="pill pill-completed mono">Loading...</span>
+        <span id="selected-canteen-badge" class="pill mono" style="background:rgba(255,255,255,0.12);color:#ffffff;border-color:rgba(255,255,255,0.22);">Loading...</span>
       </div>
 
       <div class="hero-split">
@@ -310,6 +311,6 @@
   <div id="toast" class="toast"></div>
 
   <script src="/static/vendor/three.min.js"></script>
-  <script src="/static/app.js?v=17"></script>
+  <script src="/static/app.js?v=19"></script>
 </body>
 </html>

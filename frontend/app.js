@@ -426,18 +426,25 @@ function renderCanteenStrip() {
   if (!strip) return;
   strip.innerHTML = canteens
     .map((c) => {
-      const loadPct = Math.min(100, Math.max(12, c.active_orders * 18));
-      const barColor = c.active_orders >= 5 ? "var(--red)" : c.active_orders >= 2 ? "var(--amber)" : "var(--green)";
+      const loadPct = Math.min(100, Math.max(14, c.active_orders * 18));
+      const barColor = c.active_orders >= 5 ? "#ef4444" : c.active_orders >= 2 ? "#f59e0b" : "#22c55e";
+      const thumbSrc = CANTEEN_MEDIA[c.id]?.photos?.[0];
+      const initials = c.name.split(" ").slice(0, 2).map((w) => w[0]).join("").toUpperCase();
       return `<button class="canteen-card ${c.id === selectedCanteenId ? "active" : ""}" data-cid="${c.id}" type="button">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
-          <div class="canteen-card-title">${c.name}</div>
-          <span class="pill ${c.is_open ? "pill-ready" : "pill-cancelled"}">${c.is_open ? "OPEN" : "CLOSED"}</span>
+        <div class="canteen-card-thumb">
+          ${thumbSrc ? `<img src="${thumbSrc}" alt="${c.name}" />` : initials}
         </div>
-        <div class="canteen-card-loc">${c.location}</div>
-        <div class="queue-meter"><div class="queue-meter-fill" style="width:${loadPct}%;background:${barColor};"></div></div>
-        <div class="canteen-card-meta">
-          <span>${c.active_orders} in queue · ~${c.estimated_wait_mins}m</span>
-          <span>${c.available_items} items</span>
+        <div style="flex:1;min-width:0;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+            <div class="canteen-card-title">${c.name}</div>
+            <span class="pill ${c.is_open ? "pill-ready" : "pill-cancelled"}">${c.is_open ? "OPEN" : "CLOSED"}</span>
+          </div>
+          <div class="canteen-card-loc">${c.location}</div>
+          <div class="queue-meter"><div class="queue-meter-fill" style="width:${loadPct}%;background:${barColor};"></div></div>
+          <div class="canteen-card-meta">
+            <span>${c.active_orders} in queue · ~${c.estimated_wait_mins}m</span>
+            <span>${c.available_items} items</span>
+          </div>
         </div>
       </button>`;
     })
