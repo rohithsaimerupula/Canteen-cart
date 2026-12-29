@@ -54,6 +54,8 @@ from .seed import seed_database
 
 ROOT_DIR = Path(__file__).resolve().parent.parent.parent
 FRONTEND_DIR = ROOT_DIR / "frontend"
+if not FRONTEND_DIR.exists() and (Path.cwd() / "frontend").exists():
+    FRONTEND_DIR = Path.cwd() / "frontend"
 
 
 @asynccontextmanager
@@ -70,6 +72,8 @@ async def lifespan(_app: FastAPI):
         if not has_canteens:
             Base.metadata.create_all(bind=engine)
             seed_database(db)
+    except Exception as exc:
+        print(f"[lifespan] DB init warning: {exc}")
     finally:
         db.close()
     yield
@@ -188,6 +192,11 @@ def _assert_order_access(order: Optional[Order], user: User) -> Order:
 # ---------------------------------------------------------------------------
 # Frontend Pages
 # ---------------------------------------------------------------------------
+
+@app.get("/api/health", include_in_schema=False)
+def health_check():
+    return {"status": "ok", "frontend_exists": FRONTEND_DIR.exists()}
+
 
 @app.get("/", include_in_schema=False)
 def serve_student_app():
