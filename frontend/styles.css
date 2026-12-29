@@ -353,6 +353,11 @@ body.lite-mode .hero-split {
     gap: 10px;
     overflow-x: visible;
   }
+  body.lite-mode .canteen-strip {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
 }
 
 .canteen-card {
