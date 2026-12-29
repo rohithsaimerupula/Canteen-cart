@@ -1,0 +1,16 @@
+[project]
+name = "smart-canteen-hub"
+version = "1.0.0"
+description = "Smart Canteen Hub — AGENTIX 2K26 (Problem Statement 01)"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.115.0",
+    "uvicorn>=0.32.0",
+    "sqlalchemy>=2.0.36",
+    "pydantic>=2.9.0",
+    "qrcode[pil]>=8.0",
+    "psycopg2-binary>=2.9.9",
+]
+
+[tool.vercel]
+entrypoint = "backend.app.main:app"

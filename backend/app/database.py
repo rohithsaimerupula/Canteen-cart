@@ -7,7 +7,7 @@ from sqlalchemy.orm import declarative_base, sessionmaker
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 ROOT_DIR = BASE_DIR.parent
-DB_PATH = BASE_DIR / "canteen.db"
+DB_PATH = Path("/tmp/canteen.db") if os.environ.get("VERCEL") else (BASE_DIR / "canteen.db")
 
 
 def _load_dotenv() -> None:
