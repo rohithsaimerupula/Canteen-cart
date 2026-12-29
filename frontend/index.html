@@ -4,7 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Canteen Cart — VIIT Duvvada</title>
-  <link rel="stylesheet" href="/static/styles.css?v=21" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css?v=22" />
 </head>
 <body data-page="student">
   <!-- Editorial Opening Intro Splash -->
@@ -117,14 +120,15 @@
   </header>
 
   <main class="container">
-    <!-- Sleek Campus Hub Hero (No boxy shops) -->
+    <!-- Sleek Campus Hub Hero -->
     <section class="campus-hero">
       <div class="campus-hero-head">
-        <div>
-          <strong style="font-size: 15px;">VIIT Live Campus Break Pulse</strong>
-          <span id="fastest-canteen-pill" class="pill pill-ready" style="margin-left: 8px;">Checking fastest queue...</span>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span class="live-dot"></span>
+          <strong style="font-size: 15px;color:#fff;">VIIT Live Campus Break Pulse</strong>
+          <span id="fastest-canteen-pill" class="pill" style="background:rgba(255,255,255,0.16);color:#d8f3dc;border:1px solid rgba(255,255,255,0.22);">Checking fastest queue...</span>
         </div>
-        <span id="selected-canteen-badge" class="pill pill-completed mono">Loading...</span>
+        <span id="selected-canteen-badge" class="pill mono" style="background:rgba(255,255,255,0.14);color:#fff;">Loading...</span>
       </div>
 
       <div class="hero-split">
