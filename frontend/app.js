@@ -305,33 +305,20 @@ function applyStudentGateVisibility() {
 function setupFrontGate() {
   const gate = document.getElementById("front-gate");
   if (!gate) return;
-  let role = "student";
   let isReg = false;
 
-  const rStu = document.getElementById("front-role-student");
-  const rAdm = document.getElementById("front-role-admin");
-  const stuExtras = document.getElementById("front-student-extras");
-  const admExtras = document.getElementById("front-admin-extras");
   const nameWrap = document.getElementById("front-name-wrap");
   const submitBtn = document.getElementById("front-submit-btn");
   const heading = document.getElementById("front-heading");
   const regBtn = document.getElementById("front-toggle-reg-btn");
 
   const syncFormUI = () => {
-    rStu.classList.toggle("active", role === "student");
-    rAdm.classList.toggle("active", role === "admin");
-    stuExtras.classList.toggle("hidden", role !== "student");
-    admExtras.classList.toggle("hidden", role !== "admin");
-    nameWrap.classList.toggle("hidden", !(role === "student" && isReg));
-    document.getElementById("front-email").placeholder =
-      role === "student" ? "student@viit.edu" : "admin.main@viit.edu";
-    heading.textContent = role === "student" && isReg ? "Create student account" : "Welcome back";
-    submitBtn.innerHTML = role === "student" && isReg ? "Create account &rarr;" : "Sign in &rarr;";
+    nameWrap.classList.toggle("hidden", !isReg);
+    heading.textContent = isReg ? "Create student account" : "Welcome back";
+    submitBtn.innerHTML = isReg ? "Create account &rarr;" : "Sign in &rarr;";
     regBtn.textContent = isReg ? "Already have an account? Sign in" : "New student? Create account";
   };
 
-  rStu.addEventListener("click", () => { role = "student"; syncFormUI(); });
-  rAdm.addEventListener("click", () => { role = "admin"; isReg = false; syncFormUI(); });
   regBtn.addEventListener("click", () => { isReg = !isReg; syncFormUI(); });
 
   document.getElementById("front-demo-student-btn").addEventListener("click", async () => {
@@ -350,27 +337,19 @@ function setupFrontGate() {
     }
   });
 
-  document.querySelectorAll(".front-demo-admin").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      document.getElementById("front-email").value = btn.dataset.email;
-      document.getElementById("front-password").value = "admin123";
-    });
-  });
-
   document.getElementById("front-auth-form").addEventListener("submit", async (e) => {
     e.preventDefault();
     const email = document.getElementById("front-email").value.trim();
     const password = document.getElementById("front-password").value;
     const name = document.getElementById("front-name").value.trim();
     try {
-      const endpoint = role === "student" && isReg ? "/api/auth/register" : "/api/auth/login";
-      const body = role === "student" && isReg ? { name, email, password } : { email, password };
+      const endpoint = isReg ? "/api/auth/register" : "/api/auth/login";
+      const body = isReg ? { name, email, password } : { email, password };
       const res = await apiFetch(endpoint, { method: "POST", body: JSON.stringify(body) });
-      saveSession(res);
-      if (res.user.role === "canteen_admin") {
-        window.location.href = "/admin";
-        return;
+      if (res.user.role !== "student") {
+        throw new Error("Please sign in with a Student account");
       }
+      saveSession(res);
       updateAuthButton();
       applyStudentGateVisibility();
       showToast(`Welcome, ${res.user.name}`);

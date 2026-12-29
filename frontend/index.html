@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/static/styles.css?v=24" />
+  <link rel="stylesheet" href="/static/styles.css?v=25" />
 </head>
 <body data-page="student">
   <!-- Editorial Opening Intro Splash -->
@@ -57,11 +57,6 @@
         <h2 id="front-heading" style="font-size:26px;letter-spacing:-0.02em;margin-bottom:4px;">Welcome back</h2>
         <p style="font-size:13px;color:var(--muted);margin-bottom:18px;">A smoother canteen experience starts here.</p>
 
-        <div class="role-toggle">
-          <button id="front-role-student" class="role-pill active" type="button">Student</button>
-          <button id="front-role-admin" class="role-pill" type="button">Admin / staff</button>
-        </div>
-
         <form id="front-auth-form" style="display:flex;flex-direction:column;gap:12px;">
           <div id="front-name-wrap" class="hidden">
             <label style="font-size:12px;font-weight:600;display:block;margin-bottom:4px;">Full Name</label>
@@ -85,13 +80,6 @@
           </button>
         </div>
 
-        <div id="front-admin-extras" class="hidden" style="margin-top:10px;display:flex;flex-direction:column;gap:6px;">
-          <div style="font-size:11px;color:var(--muted);font-weight:700;">DEMO CANTEEN ADMINS</div>
-          <button class="btn btn-sm front-demo-admin" data-email="admin.main@viit.edu" type="button">Annapurna Canteen Admin</button>
-          <button class="btn btn-sm front-demo-admin" data-email="admin.sagara@viit.edu" type="button">Dharithri Block Admin</button>
-          <button class="btn btn-sm front-demo-admin" data-email="admin.juice@viit.edu" type="button">Food Bites Admin</button>
-        </div>
-
         <div style="margin-top:16px;font-size:11px;background:var(--amber-bg);color:var(--amber);padding:9px 12px;border-radius:10px;border:1px solid #f59e0b44;">
           Hackathon prototype · Payments are simulated / recorded. Please do not enter real payment information.
         </div>
@@ -113,7 +101,6 @@
       <div class="topbar-actions">
         <button id="toggle-3d-btn" class="btn btn-sm btn-ghost" type="button">3D: ON</button>
         <button id="toggle-sound-btn" class="btn btn-sm btn-ghost" type="button">Chime: ON</button>
-        <a href="/admin" class="btn btn-sm btn-ghost">Admin Portal</a>
         <button id="auth-btn" class="btn btn-sm btn-primary" type="button">Student Login</button>
       </div>
     </div>
@@ -314,6 +301,6 @@
   <div id="toast" class="toast"></div>
 
   <script src="/static/vendor/three.min.js"></script>
-  <script src="/static/app.js?v=17"></script>
+  <script src="/static/app.js?v=25"></script>
 </body>
 </html>
