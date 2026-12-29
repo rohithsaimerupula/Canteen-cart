@@ -1121,6 +1121,56 @@ th {
   width: 100%;
 }
 
+/* Mobile-first hero & front-gate refinements */
+@media (max-width: 899px) {
+  .front-left {
+    padding: 18px 18px 16px;
+    gap: 10px;
+  }
+  .front-hero-copy h1 {
+    font-size: 28px;
+    margin-bottom: 6px;
+  }
+  .front-hero-copy p {
+    font-size: 13px;
+  }
+  .front-preview-frame,
+  .front-brand-desktop {
+    display: none;
+  }
+  .front-right {
+    padding: 20px 18px 28px;
+    align-items: start;
+  }
+  .campus-3d-stage {
+    min-height: 150px;
+  }
+  .hero-split {
+    padding: 10px 12px;
+    gap: 10px;
+  }
+  .canteen-strip {
+    flex-direction: row;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    padding-bottom: 4px;
+  }
+  .canteen-card {
+    min-width: 225px;
+    flex-shrink: 0;
+    scroll-snap-align: start;
+  }
+  .topbar-inner {
+    padding: 10px 12px;
+    gap: 8px;
+  }
+  .topbar-actions .btn-sm {
+    padding: 4px 8px;
+    font-size: 11px;
+    min-height: 30px;
+  }
+}
+
 .intro-logo-hero {
   width: min(340px, 82vw);
   margin-bottom: 10px;
