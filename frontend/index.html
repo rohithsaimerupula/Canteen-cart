@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Canteen Hub — VIIT Campus Ordering</title>
+  <link rel="stylesheet" href="/static/styles.css?v=17" />
+</head>
+<body data-page="student">
+  <!-- Editorial Opening Intro Splash -->
+  <div id="intro-splash" class="intro-splash" aria-hidden="true">
+    <div class="intro-inner">
+      <div class="intro-logo-hero">
+        <img src="/static/assets/canteencart_logo.png" alt="CanteenCart" />
+      </div>
+      <div class="intro-line"></div>
+      <div class="intro-tagline">SKIP THE QUEUE &nbsp;·&nbsp; SAVOUR THE BREAK</div>
+    </div>
+  </div>
+  <!-- Split-Screen Front Page (shown when not logged in) -->
+  <section id="front-gate" class="front-gate">
+    <div class="front-left">
+      <div class="front-brand">
+        <span class="front-mark">SC</span>
+        <div>
+          <strong style="font-size:15px;display:block;color:#fff;">Smart Canteen Hub</strong>
+          <span style="font-size:10px;letter-spacing:0.12em;color:#cbd5cf;font-weight:700;">VIIT · CAMPUS CAFÉ</span>
+        </div>
+      </div>
+
+      <div class="front-hero-copy">
+        <h1>
+          <span>Skip the queue.</span>
+          <span class="accent-line">Savour the break.</span>
+        </h1>
+        <p>Your campus canteen, reinvented. Order ahead across Annapurna, Dharithri &amp; Food Bites, then collect with one QR.</p>
+      </div>
+
+      <div class="front-preview-frame">
+        <img src="/static/assets/canteens/annapurna_main.jpg" alt="Annapurna Canteen Campus Preview" />
+      </div>
+    </div>
+
+    <div class="front-right">
+      <div class="front-auth-box">
+        <div class="front-brand" style="margin-bottom:20px;">
+          <span class="front-mark">SC</span>
+          <div>
+            <strong style="font-size:15px;display:block;color:var(--ink);">Smart Canteen Hub</strong>
+            <span style="font-size:10px;letter-spacing:0.12em;color:var(--muted);font-weight:700;">VIIT · CAMPUS CAFÉ</span>
+          </div>
+        </div>
+
+        <h2 id="front-heading" style="font-size:26px;letter-spacing:-0.02em;margin-bottom:4px;">Welcome back</h2>
+        <p style="font-size:13px;color:var(--muted);margin-bottom:18px;">A smoother canteen experience starts here.</p>
+
+        <div class="role-toggle">
+          <button id="front-role-student" class="role-pill active" type="button">Student</button>
+          <button id="front-role-admin" class="role-pill" type="button">Admin / staff</button>
+        </div>
+
+        <form id="front-auth-form" style="display:flex;flex-direction:column;gap:12px;">
+          <div id="front-name-wrap" class="hidden">
+            <label style="font-size:12px;font-weight:600;display:block;margin-bottom:4px;">Full Name</label>
+            <input id="front-name" class="input" type="text" placeholder="Priya Rao" />
+          </div>
+          <div>
+            <label style="font-size:12px;font-weight:600;display:block;margin-bottom:4px;">Email</label>
+            <input id="front-email" class="input" type="email" placeholder="student@viit.edu" required />
+          </div>
+          <div>
+            <label style="font-size:12px;font-weight:600;display:block;margin-bottom:4px;">Password</label>
+            <input id="front-password" class="input" type="password" placeholder="Enter your password" required />
+          </div>
+          <button id="front-submit-btn" class="btn btn-accent" style="width:100%;min-height:44px;font-size:14px;" type="submit">Sign in &rarr;</button>
+        </form>
+
+        <div id="front-student-extras" style="margin-top:10px;display:flex;flex-direction:column;gap:10px;">
+          <button id="front-demo-student-btn" class="btn" style="width:100%;min-height:42px;border-color:var(--border);" type="button">Explore as a demo student</button>
+          <button id="front-toggle-reg-btn" type="button" style="background:none;border:none;color:var(--ink);font-size:12px;font-weight:700;cursor:pointer;text-decoration:underline;">
+            New student? Create account
+          </button>
+        </div>
+
+        <div id="front-admin-extras" class="hidden" style="margin-top:10px;display:flex;flex-direction:column;gap:6px;">
+          <div style="font-size:11px;color:var(--muted);font-weight:700;">DEMO CANTEEN ADMINS</div>
+          <button class="btn btn-sm front-demo-admin" data-email="admin.main@viit.edu" type="button">Annapurna Canteen Admin</button>
+          <button class="btn btn-sm front-demo-admin" data-email="admin.sagara@viit.edu" type="button">Dharithri Block Admin</button>
+          <button class="btn btn-sm front-demo-admin" data-email="admin.juice@viit.edu" type="button">Food Bites Admin</button>
+        </div>
+
+        <div style="margin-top:16px;font-size:11px;background:var(--amber-bg);color:var(--amber);padding:9px 12px;border-radius:10px;border:1px solid #f59e0b44;">
+          Hackathon prototype · Payments are simulated / recorded. Please do not enter real payment information.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Student App (shown after sign in) -->
+  <div id="student-app-shell" class="hidden">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="/" class="brand">
+        <span class="brand-mark">SC</span>
+        <span>
+          <span class="brand-title">Smart Canteen Hub</span>
+          <span class="brand-sub">VIIT Duvvada · AGENTIX 2K26</span>
+        </span>
+      </a>
+      <div class="topbar-actions">
+        <button id="toggle-3d-btn" class="btn btn-sm btn-ghost" type="button">3D: ON</button>
+        <button id="toggle-sound-btn" class="btn btn-sm btn-ghost" type="button">Chime: ON</button>
+        <a href="/admin" class="btn btn-sm btn-ghost">Admin Portal</a>
+        <button id="auth-btn" class="btn btn-sm btn-primary" type="button">Student Login</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Sleek Campus Hub Hero (No boxy shops) -->
+    <section class="campus-hero">
+      <div class="campus-hero-head">
+        <div>
+          <strong style="font-size: 15px;">VIIT Live Campus Break Pulse</strong>
+          <span id="fastest-canteen-pill" class="pill pill-ready" style="margin-left: 8px;">Checking fastest queue...</span>
+        </div>
+        <span id="selected-canteen-badge" class="pill pill-completed mono">Loading...</span>
+      </div>
+
+      <div class="hero-split">
+        <div id="canteen-strip" class="canteen-strip"></div>
+        <div id="campus-3d-wrap" class="campus-3d-stage">
+          <img id="canteen-photo" class="cine-media cine-kenburns" alt="Annapurna Canteen People-Free View" />
+          <div id="canteen-placeholder" class="cine-placeholder hidden"></div>
+          <div class="cine-overlay">
+            <div>
+              <span id="hero-3d-canteen-name" class="mono" style="font-weight:800;font-size:13px;letter-spacing:0.04em;">ANNAPURNA CANTEEN</span>
+            </div>
+            <div style="display:flex;gap:6px;">
+              <button id="switch-angle-btn" class="btn btn-sm" style="background:rgba(255,255,255,0.92);min-height:28px;padding:3px 9px;font-size:11px;" type="button">Next Angle</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- View Tabs -->
+    <div class="view-tabs">
+      <button id="tab-menu" class="tab-btn active" type="button">Browse Menu</button>
+      <button id="tab-tracker" class="tab-btn" type="button">Live Order Tracker <span id="tracker-count" class="mono">(0)</span></button>
+    </div>
+
+    <!-- MENU VIEW -->
+    <section id="view-menu">
+      <div id="reorder-banner" class="panel hidden" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:var(--surface-alt);">
+        <div>
+          <strong style="font-size:13px;">In a hurry?</strong>
+          <span id="reorder-summary" style="font-size:12px;color:var(--muted);margin-left:6px;"></span>
+        </div>
+        <button id="reorder-btn" class="btn btn-sm btn-accent" type="button">1-Tap Re-Order Last Meal</button>
+      </div>
+
+      <div class="filter-bar">
+        <div class="search-row">
+          <input id="search-input" class="input" type="search" placeholder="Search samosa, dosa, biryani, juice..." />
+          <button id="veg-only-btn" class="btn btn-ghost" type="button">
+            <span class="veg-badge"></span> Veg Only
+          </button>
+          <button id="rescue-only-btn" class="btn btn-ghost" type="button">Food Rescue</button>
+          <button id="group-order-btn" class="btn btn-primary" type="button">Group Order</button>
+        </div>
+        <div id="active-group-banner" class="banner-alert hidden" style="margin:0;background:var(--blue-bg);border-color:var(--blue);color:var(--blue);">
+          <span id="active-group-text">Group Mode Active</span>
+          <div style="display:flex;gap:6px;">
+            <button id="open-group-modal-btn" class="btn btn-sm btn-primary" type="button">View Group Tray</button>
+            <button id="leave-group-btn" class="btn btn-sm btn-ghost" type="button">Exit Group</button>
+          </div>
+        </div>
+        <div id="category-chips" class="chip-row">
+          <button class="chip active" data-cat="All" type="button">All</button>
+          <button class="chip" data-cat="Snacks" type="button">Snacks</button>
+          <button class="chip" data-cat="Tiffins" type="button">Tiffins</button>
+          <button class="chip" data-cat="Juice" type="button">Juice</button>
+          <button class="chip" data-cat="Meals" type="button">Meals</button>
+          <button class="chip" data-cat="Fast Foods" type="button">Fast Foods</button>
+          <button class="chip" data-cat="Biryani" type="button">Biryani</button>
+        </div>
+      </div>
+
+      <div id="menu-grid" class="menu-grid"></div>
+    </section>
+
+    <!-- ORDER TRACKER VIEW -->
+    <section id="view-tracker" class="hidden">
+      <div id="ready-alert-banner" class="banner-alert hidden">
+        <span>Your order is READY at the counter! Show your QR Token Pass.</span>
+        <span class="mono">READY</span>
+      </div>
+      <div id="orders-list"></div>
+    </section>
+  </main>
+
+  <!-- Sticky Bottom Cart Bar -->
+  <div id="cart-bar" class="cart-bar hidden">
+    <div>
+      <strong id="cart-bar-count" class="mono">0 items</strong>
+      <span style="opacity:0.75;margin:0 6px;">·</span>
+      <strong id="cart-bar-total" class="mono">₹0</strong>
+    </div>
+    <button id="open-cart-btn" class="btn btn-accent btn-sm" type="button">View Cart &amp; Checkout</button>
+  </div>
+
+  <!-- Cart Drawer -->
+  <div id="cart-drawer-backdrop" class="drawer-backdrop">
+    <div class="drawer">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h2 style="font-size:18px;">Your Tray</h2>
+        <button id="close-cart-btn" class="btn btn-sm btn-ghost" type="button">Close</button>
+      </div>
+      <div id="cart-canteen-name" style="font-size:12px;color:var(--muted);"></div>
+      <div id="cart-items-list" style="display:flex;flex-direction:column;gap:10px;"></div>
+
+      <!-- Smart Complete Your Break Suggestion -->
+      <div id="upsell-box" class="panel hidden" style="margin:0;background:var(--surface-alt);padding:12px;">
+        <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:var(--muted);margin-bottom:6px;">Complete Your Break</div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+          <span id="upsell-text" style="font-size:13px;font-weight:600;"></span>
+          <button id="upsell-add-btn" class="btn btn-sm btn-primary" type="button">+ Add</button>
+        </div>
+      </div>
+
+      <div style="margin-top:auto;border-top:1px solid var(--border);padding-top:12px;">
+        <div style="margin-bottom:10px;">
+          <label for="pickup-slot-select" style="font-size:11px;font-weight:700;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:4px;">Scheduled Pickup Slot</label>
+          <select id="pickup-slot-select" class="input">
+            <option value="ASAP (Immediate)">ASAP (Immediate)</option>
+            <option value="10:45 AM Break">10:45 AM Break</option>
+            <option value="1:00 PM Lunch">1:00 PM Lunch</option>
+            <option value="3:15 PM Break">3:15 PM Break</option>
+          </select>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:16px;font-weight:700;margin-bottom:8px;">
+          <span>Total</span>
+          <span id="cart-drawer-total" class="mono">₹0.00</span>
+        </div>
+        <div style="font-size:11px;background:var(--amber-bg);color:var(--amber);padding:8px 10px;border-radius:8px;margin-bottom:10px;font-weight:600;">
+          Simulated / Recorded Payment — No Live Charge
+        </div>
+        <button id="place-order-btn" class="btn btn-accent" style="width:100%;" type="button">Place Order &amp; Generate QR</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Auth Modal -->
+  <div id="auth-modal" class="modal-backdrop">
+    <div class="modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <h2 style="font-size:18px;">Student Account</h2>
+        <button id="close-auth-btn" class="btn btn-sm btn-ghost" type="button">Close</button>
+      </div>
+      <div style="display:flex;gap:8px;margin-bottom:12px;">
+        <button id="mode-login-btn" class="btn btn-sm btn-primary" type="button" style="flex:1;">Login</button>
+        <button id="mode-reg-btn" class="btn btn-sm btn-ghost" type="button" style="flex:1;">Register</button>
+      </div>
+      <form id="auth-form" style="display:flex;flex-direction:column;gap:10px;">
+        <input id="auth-name" class="input hidden" type="text" placeholder="Full Name (e.g. Priya Rao)" />
+        <input id="auth-email" class="input" type="email" placeholder="Campus Email (e.g. student@viit.edu)" required />
+        <input id="auth-password" class="input" type="password" placeholder="Password" required />
+        <button id="auth-submit-btn" class="btn btn-accent" type="submit">Login</button>
+      </form>
+      <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border);">
+        <div style="font-size:11px;color:var(--muted);margin-bottom:6px;font-weight:600;">JUDGING QUICK-FILL</div>
+        <button id="demo-student-btn" class="btn btn-sm" style="width:100%;" type="button">Demo Student (student@viit.edu)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Group Order Modal -->
+  <div id="group-modal" class="modal-backdrop">
+    <div class="modal-card" style="max-width:480px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <h2 style="font-size:18px;">Group Ordering</h2>
+        <button id="close-group-btn" class="btn btn-sm btn-ghost" type="button">Close</button>
+      </div>
+      <p style="font-size:12px;color:var(--muted);margin-bottom:12px;">Start a shared tray for the selected canteen or join a friend's code so everyone's items arrive in one combined order.</p>
+      <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;">
+        <button id="create-group-btn" class="btn btn-accent btn-sm" type="button">Start New Group</button>
+        <input id="join-group-input" class="input" style="flex:1;min-width:140px;" type="text" placeholder="Enter code (e.g. GRP-4821)" />
+        <button id="join-group-btn" class="btn btn-primary btn-sm" type="button">Join</button>
+      </div>
+      <div id="group-details-box" class="hidden" style="border-top:1px solid var(--border);padding-top:12px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <strong class="mono" id="group-code-display" style="font-size:16px;"></strong>
+          <span id="group-canteen-display" class="pill pill-completed"></span>
+        </div>
+        <div id="group-items-list" style="display:flex;flex-direction:column;gap:6px;max-height:180px;overflow-y:auto;margin-bottom:10px;"></div>
+        <select id="group-pickup-slot" class="input" style="margin-bottom:10px;">
+          <option value="ASAP (Immediate)">Pickup: ASAP (Immediate)</option>
+          <option value="10:45 AM Break">Pickup: 10:45 AM Break</option>
+          <option value="1:00 PM Lunch">Pickup: 1:00 PM Lunch</option>
+          <option value="3:15 PM Break">Pickup: 3:15 PM Break</option>
+        </select>
+        <button id="checkout-group-btn" class="btn btn-accent" style="width:100%;" type="button">Checkout Combined Group Order</button>
+      </div>
+    </div>
+  </div>
+
+  </div><!-- /student-app-shell -->
+
+  <div id="toast" class="toast"></div>
+
+  <script src="/static/vendor/three.min.js"></script>
+  <script src="/static/app.js?v=17"></script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+# Environment & Secrets
+.env
+.env.local
+.env.*.local
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+backend/canteen.db*
