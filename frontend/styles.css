@@ -240,29 +240,30 @@ body {
   gap: 12px;
   padding: 12px;
   background: var(--surface);
-  align-items: center;
+  align-items: stretch;
 }
 
-@media (min-width: 860px) {
+@media (min-width: 900px) {
   .hero-split {
-    grid-template-columns: 300px 1fr;
+    grid-template-columns: 1.2fr 1fr;
     gap: 16px;
-    padding: 14px 16px;
+    padding: 16px;
   }
 }
 
 .campus-3d-stage {
   position: relative;
   width: 100%;
-  height: 140px;
+  height: 145px;
   border-radius: 14px;
   background: #181817;
   overflow: hidden;
 }
 
-@media (min-width: 860px) {
+@media (min-width: 900px) {
   .campus-3d-stage {
-    height: 182px;
+    height: 100%;
+    min-height: 248px;
   }
 }
 
@@ -344,10 +345,12 @@ body.lite-mode .hero-split {
   padding-bottom: 2px;
 }
 
-@media (min-width: 860px) {
+@media (min-width: 900px) {
   .canteen-strip {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
     overflow-x: visible;
   }
 }
@@ -445,6 +448,12 @@ body.lite-mode .hero-split {
   display: flex;
   gap: 8px;
   flex-wrap: wrap;
+  align-items: center;
+}
+
+.search-row .input,
+.search-row .btn {
+  height: 42px;
 }
 
 .input {
@@ -549,6 +558,7 @@ body.lite-mode .hero-split {
   display: flex;
   gap: 12px;
   align-items: center;
+  height: 100%;
   box-shadow: var(--shadow-sm);
   transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, border-color 0.22s ease;
   animation: cardFadeUp 0.35s ease both;
@@ -626,7 +636,8 @@ body:not(.lite-mode) .menu-card:hover {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-top: 6px;
+  margin-top: auto;
+  padding-top: 8px;
   gap: 8px;
 }
 
