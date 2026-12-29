@@ -197,14 +197,63 @@ body {
   padding: 18px 16px;
 }
 
-/* Campus Hero */
-.campus-hero {
+/* Slim Swiggy/Zomato-style Canteen Bar */
+.slim-canteen-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
   background: var(--surface);
-  border: 1px solid var(--border-strong);
-  border-radius: 18px;
-  overflow: hidden;
-  margin-bottom: 18px;
-  box-shadow: 0 10px 30px rgba(20, 20, 19, 0.07);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 8px 12px;
+  margin-bottom: 14px;
+  box-shadow: var(--shadow);
+}
+
+.slim-canteen-tabs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.slim-canteen-tab {
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--ink);
+  border-radius: 10px;
+  padding: 7px 12px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  transition: all 0.14s ease;
+}
+
+.slim-canteen-tab:hover {
+  border-color: #143828;
+}
+
+.slim-canteen-tab.active {
+  background: #143828;
+  color: #ffffff;
+  border-color: #143828;
+}
+
+.slim-canteen-tab .tab-wait {
+  font-family: var(--mono);
+  font-size: 11px;
+  opacity: 0.8;
+}
+
+.slim-canteen-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .campus-hero-head {
