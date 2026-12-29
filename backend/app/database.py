@@ -2,6 +2,7 @@
 
 import os
 from pathlib import Path
+import ssl
 from sqlalchemy import create_engine, event
 from sqlalchemy.orm import declarative_base, sessionmaker
 from sqlalchemy.pool import NullPool
@@ -31,9 +32,14 @@ _load_dotenv()
 
 _raw_url = os.environ.get("DATABASE_URL", "").strip()
 if _raw_url.startswith("postgres://"):
-    _raw_url = _raw_url.replace("postgres://", "postgresql+psycopg2://", 1)
+    _raw_url = _raw_url.replace("postgres://", "postgresql+pg8000://", 1)
 elif _raw_url.startswith("postgresql://"):
-    _raw_url = _raw_url.replace("postgresql://", "postgresql+psycopg2://", 1)
+    _raw_url = _raw_url.replace("postgresql://", "postgresql+pg8000://", 1)
+elif _raw_url.startswith("postgresql+psycopg2://"):
+    _raw_url = _raw_url.replace("postgresql+psycopg2://", "postgresql+pg8000://", 1)
+
+if _raw_url and "?" in _raw_url:
+    _raw_url = _raw_url.split("?", 1)[0]
 
 SQLALCHEMY_DATABASE_URL = _raw_url or f"sqlite:///{DB_PATH.as_posix()}"
 IS_SQLITE = SQLALCHEMY_DATABASE_URL.startswith("sqlite")
@@ -52,15 +58,17 @@ if IS_SQLITE:
         cursor.execute("PRAGMA journal_mode=WAL")
         cursor.close()
 else:
-    # Supabase PostgreSQL connection
-    connect_args = {"connect_timeout": 5}
-    if "sslmode=" not in SQLALCHEMY_DATABASE_URL:
-        connect_args["sslmode"] = "require"
+    # Supabase PostgreSQL connection via pure-Python pg8000
+    _ssl_ctx = ssl.create_default_context()
+    _ssl_ctx.check_hostname = False
+    _ssl_ctx.verify_mode = ssl.CERT_NONE
+    _pg_args = {"ssl_context": _ssl_ctx, "timeout": 8}
+
     if os.environ.get("VERCEL"):
         engine = create_engine(
             SQLALCHEMY_DATABASE_URL,
             poolclass=NullPool,
-            connect_args=connect_args,
+            connect_args=_pg_args,
         )
     else:
         engine = create_engine(
@@ -68,7 +76,7 @@ else:
             pool_pre_ping=True,
             pool_size=5,
             max_overflow=10,
-            connect_args=connect_args,
+            connect_args=_pg_args,
         )
 
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
