@@ -80,7 +80,6 @@ async function apiFetch(path, options = {}) {
         if (document.body.dataset.page === "student") {
           updateAuthButton();
           applyStudentGateVisibility();
-          showToast(`Session expired (${detail}) — please sign in again`);
         }
       }
     }

@@ -57,6 +57,7 @@ def create_access_token(user: User) -> str:
     """Create a signed HMAC-SHA256 Bearer token."""
     payload = {
         "sub": user.id,
+        "email": user.email,
         "role": user.role,
         "canteen_id": user.canteen_id,
         "exp": int(time.time()) + TOKEN_TTL_SECONDS,
@@ -100,6 +101,8 @@ def get_current_user(
             detail="Invalid or expired session token",
         )
     user = db.query(User).filter(User.id == payload.get("sub")).first()
+    if not user and payload.get("email"):
+        user = db.query(User).filter(User.email == payload.get("email")).first()
     if not user:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
