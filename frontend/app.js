@@ -228,6 +228,7 @@ async function initStudentPage() {
   }
   update3DToggleLabel();
   updateAuthButton();
+  await handleGoogleOAuthCallback();
   setupFrontGate();
   applyStudentGateVisibility();
 
@@ -326,6 +327,26 @@ function applyStudentGateVisibility() {
   document.body.style.paddingBottom = loggedInStudent ? "88px" : "0";
 }
 
+async function handleGoogleOAuthCallback() {
+  const hash = window.location.hash || "";
+  if (!hash.includes("access_token=")) return;
+  const params = new URLSearchParams(hash.replace(/^#/, ""));
+  const supaToken = params.get("access_token");
+  if (!supaToken) return;
+  history.replaceState(null, "", window.location.pathname);
+  try {
+    const res = await apiFetch("/api/auth/google", {
+      method: "POST",
+      body: JSON.stringify({ access_token: supaToken }),
+    });
+    saveSession(res);
+    updateAuthButton();
+    showToast(`Welcome, ${res.user.name}`);
+  } catch (err) {
+    showToast(err.message);
+  }
+}
+
 function setupFrontGate() {
   const gate = document.getElementById("front-gate");
   if (!gate) return;
@@ -354,6 +375,16 @@ function setupFrontGate() {
       toggleFrontPw.textContent = show ? "Hide" : "Show";
     });
   }
+
+  document.getElementById("front-google-btn")?.addEventListener("click", async () => {
+    try {
+      const cfg = await apiFetch("/api/config/supabase");
+      const redirectTo = encodeURIComponent(window.location.origin + "/");
+      window.location.href = `${cfg.supabase_url}/auth/v1/authorize?provider=google&redirect_to=${redirectTo}`;
+    } catch (err) {
+      showToast("Could not start Google sign-in");
+    }
+  });
 
   document.getElementById("front-demo-student-btn").addEventListener("click", async () => {
     try {

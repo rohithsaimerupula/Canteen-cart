@@ -46,6 +46,10 @@ class LoginRequest(BaseModel):
         return v.strip().lower()
 
 
+class GoogleAuthRequest(BaseModel):
+    access_token: str = Field(..., min_length=10)
+
+
 class UserOut(BaseModel):
     id: int
     name: str

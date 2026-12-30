@@ -5,12 +5,15 @@ from contextlib import asynccontextmanager
 import csv
 from datetime import timedelta
 import io
+import json
 import os
 from pathlib import Path
 import random
 import secrets
 import time
 from typing import List, Optional
+import urllib.error
+import urllib.request
 
 from fastapi import Depends, FastAPI, HTTPException, Query, Response, status
 from fastapi.responses import FileResponse, StreamingResponse
@@ -35,6 +38,7 @@ from .schemas import (
     CanteenOut,
     DailyTrendPoint,
     DemandAdvisorItem,
+    GoogleAuthRequest,
     GroupAddItemRequest,
     GroupCartOut,
     GroupCheckoutRequest,
@@ -300,6 +304,62 @@ def login(payload: LoginRequest, db: Session = Depends(get_db)):
 @app.get("/api/auth/me", response_model=UserOut)
 def get_me(user: User = Depends(get_current_user)):
     return _user_out(user)
+
+
+SUPABASE_URL_PUBLIC = os.environ.get("SUPABASE_URL", "https://qevmfofhscayauararaz.supabase.co").rstrip("/")
+SUPABASE_PUB_KEY = os.environ.get(
+    "SUPABASE_PUBLISHABLE_KEY",
+    "sb_publishable_aQGJeyArwuGtZ-VXadk9PQ_XMpX5hGL",
+)
+
+
+@app.get("/api/config/supabase", include_in_schema=False)
+def get_supabase_public_config():
+    return {"supabase_url": SUPABASE_URL_PUBLIC, "publishable_key": SUPABASE_PUB_KEY}
+
+
+@app.post("/api/auth/google", response_model=AuthResponse)
+def google_oauth_exchange(payload: GoogleAuthRequest, db: Session = Depends(get_db)):
+    """Verify a Supabase Google OAuth access_token and sign in or create a student account."""
+    req = urllib.request.Request(
+        f"{SUPABASE_URL_PUBLIC}/auth/v1/user",
+        headers={
+            "Authorization": f"Bearer {payload.access_token}",
+            "apikey": SUPABASE_PUB_KEY,
+        },
+        method="GET",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=8) as resp:
+            supa_user = json.loads(resp.read().decode("utf-8"))
+    except urllib.error.HTTPError as exc:
+        raise HTTPException(status_code=401, detail="Google authentication token could not be verified") from exc
+    except Exception as exc:
+        raise HTTPException(status_code=502, detail="Could not reach Supabase Auth") from exc
+
+    email = (supa_user.get("email") or "").strip().lower()
+    if not email:
+        raise HTTPException(status_code=400, detail="Google account did not return an email address")
+
+    meta = supa_user.get("user_metadata") or {}
+    full_name = (meta.get("full_name") or meta.get("name") or email.split("@")[0]).strip()[:100]
+
+    user = db.query(User).options(joinedload(User.canteen)).filter(User.email == email).first()
+    if user and user.role != "student":
+        raise HTTPException(status_code=403, detail="Admin accounts must sign in via the Admin Portal")
+    if not user:
+        user = User(
+            name=full_name,
+            email=email,
+            role="student",
+            canteen_id=None,
+            password_hash=hash_password(secrets.token_urlsafe(24)),
+        )
+        db.add(user)
+        db.commit()
+        db.refresh(user)
+
+    return AuthResponse(access_token=create_access_token(user), user=_user_out(user))
 
 
 # ---------------------------------------------------------------------------
