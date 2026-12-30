@@ -5,6 +5,7 @@ from contextlib import asynccontextmanager
 import csv
 from datetime import timedelta
 import io
+import os
 from pathlib import Path
 import random
 import secrets
@@ -210,6 +211,8 @@ def health_check():
 
 @app.get("/", include_in_schema=False)
 def serve_student_app():
+    if os.environ.get("APP_MODE", "").strip().lower() == "admin":
+        return FileResponse(str(FRONTEND_DIR / "admin.html"))
     return FileResponse(str(FRONTEND_DIR / "index.html"))
 
 
