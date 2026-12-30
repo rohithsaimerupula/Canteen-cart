@@ -881,32 +881,33 @@ def admin_analytics(
     low_stock_items = [_menu_item_out(i) for i in canteen_items if i.stock_qty <= 5]
 
     demand_advisor: List[DemandAdvisorItem] = []
-    for item in canteen_items:
-        sold = sold_today_by_item.get(item.id, 0)
-        if sold >= 5 and item.stock_qty <= 8:
-            demand_advisor.append(
-                DemandAdvisorItem(
-                    menu_item_id=item.id,
-                    name=item.name,
-                    category=item.category,
-                    stock_qty=item.stock_qty,
-                    sold_today=sold,
-                    flag="High Demand",
-                    advice=f"Restock soon — suggest prepping {sold + 10} units",
+    if len(today_orders_list) >= 3:
+        for item in canteen_items:
+            sold = sold_today_by_item.get(item.id, 0)
+            if sold >= 5 and item.stock_qty <= 8:
+                demand_advisor.append(
+                    DemandAdvisorItem(
+                        menu_item_id=item.id,
+                        name=item.name,
+                        category=item.category,
+                        stock_qty=item.stock_qty,
+                        sold_today=sold,
+                        flag="High Demand",
+                        advice=f"Restock soon — suggest prepping {sold + 10} units",
+                    )
                 )
-            )
-        elif item.stock_qty >= 15 and sold <= 1:
-            demand_advisor.append(
-                DemandAdvisorItem(
-                    menu_item_id=item.id,
-                    name=item.name,
-                    category=item.category,
-                    stock_qty=item.stock_qty,
-                    sold_today=sold,
-                    flag="Overstock Risk",
-                    advice=f"Slow today — reduce tomorrow's prep to ~{max(5, item.stock_qty // 2)} units",
+            elif item.stock_qty >= 15 and sold <= 1:
+                demand_advisor.append(
+                    DemandAdvisorItem(
+                        menu_item_id=item.id,
+                        name=item.name,
+                        category=item.category,
+                        stock_qty=item.stock_qty,
+                        sold_today=sold,
+                        flag="Overstock Risk",
+                        advice=f"Slow today — reduce tomorrow's prep to ~{max(5, item.stock_qty // 2)} units",
+                    )
                 )
-            )
 
     ready_tokens = [
         o.token_code
