@@ -218,6 +218,42 @@ def serve_admin_app():
     return FileResponse(str(FRONTEND_DIR / "admin.html"))
 
 
+@app.get("/display", include_in_schema=False)
+def serve_display_kiosk():
+    return FileResponse(str(FRONTEND_DIR / "display.html"))
+
+
+@app.get("/api/display")
+def public_display_board(
+    canteen_id: Optional[int] = Query(default=None, gt=0),
+    db: Session = Depends(get_db),
+):
+    """Public TV/Kiosk endpoint returning only non-sensitive token status for pickup screens."""
+    query = (
+        db.query(Order)
+        .options(joinedload(Order.canteen))
+        .filter(Order.status.in_(("Placed", "Preparing", "Ready")))
+    )
+    if canteen_id is not None:
+        query = query.filter(Order.canteen_id == canteen_id)
+    rows = query.order_by(Order.created_at.asc()).limit(40).all()
+
+    preparing = []
+    ready = []
+    for o in rows:
+        entry = {
+            "token_code": o.token_code,
+            "canteen_name": o.canteen.name if o.canteen else "",
+            "status": o.status,
+            "pickup_slot": o.pickup_slot or "ASAP",
+        }
+        if o.status == "Ready":
+            ready.append(entry)
+        else:
+            preparing.append(entry)
+    return {"preparing": preparing, "ready": ready}
+
+
 # ---------------------------------------------------------------------------
 # Auth Endpoints
 # ---------------------------------------------------------------------------
