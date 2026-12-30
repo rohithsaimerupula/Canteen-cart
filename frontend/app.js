@@ -767,11 +767,44 @@ function renderFilteredMenu() {
   renderMenuGrid();
 }
 
+function reconcileCartWithMenu() {
+  if (!allMenuCache.length || !cart?.items) return;
+  const byId = new Map(allMenuCache.map((m) => [m.id, m]));
+  const nextItems = {};
+  let changed = false;
+  for (const [rawId, entry] of Object.entries(cart.items)) {
+    const idNum = Number(rawId);
+    let fresh = byId.get(idNum);
+    if (!fresh && entry?.item?.name) {
+      fresh = allMenuCache.find(
+        (m) => m.name === entry.item.name && (!cart.canteenId || m.canteen_id === cart.canteenId)
+      );
+      if (fresh) changed = true;
+    }
+    if (fresh) {
+      nextItems[fresh.id] = { qty: entry.qty, item: fresh };
+      if (fresh.id !== idNum) changed = true;
+    } else {
+      changed = true;
+    }
+  }
+  if (changed) {
+    cart.items = nextItems;
+    if (!Object.keys(nextItems).length) {
+      cart.canteenId = null;
+      cart.canteenName = "";
+    }
+    localStorage.setItem(STORAGE_CART, JSON.stringify(cart));
+    renderCartBar();
+  }
+}
+
 async function loadMenu(forceFetch = false) {
   try {
     if (forceFetch || !allMenuCache.length) {
       allMenuCache = await apiFetch("/api/menu");
       localStorage.setItem("sch_menu", JSON.stringify(allMenuCache));
+      reconcileCartWithMenu();
     }
     renderFilteredMenu();
   } catch (err) {
