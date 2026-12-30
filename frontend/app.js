@@ -54,7 +54,6 @@ function showToast(msg) {
 
 async function apiFetch(path, options = {}) {
   const headers = Object.assign({ "Content-Type": "application/json" }, options.headers || {});
-  const hadToken = Boolean(authToken);
   if (authToken) headers["Authorization"] = `Bearer ${authToken}`;
   const res = await fetch(`${API}${path}`, { ...options, headers });
   if (!res.ok) {
@@ -63,26 +62,6 @@ async function apiFetch(path, options = {}) {
       const data = await res.json();
       detail = data.detail || detail;
     } catch (_) {}
-    if (res.status === 401 && hadToken && !options.skipAuthReset && !path.startsWith("/api/auth/")) {
-      let confirmedInvalid = path === "/api/auth/me";
-      if (!confirmedInvalid) {
-        try {
-          const check = await fetch(`${API}/api/auth/me`, {
-            headers: { Authorization: `Bearer ${authToken}` },
-          });
-          confirmedInvalid = check.status === 401;
-        } catch (_) {
-          confirmedInvalid = false;
-        }
-      }
-      if (confirmedInvalid) {
-        clearSession();
-        if (document.body.dataset.page === "student") {
-          updateAuthButton();
-          applyStudentGateVisibility();
-        }
-      }
-    }
     throw new Error(detail);
   }
   const ctype = res.headers.get("content-type") || "";
