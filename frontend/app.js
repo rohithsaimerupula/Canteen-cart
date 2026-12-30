@@ -1099,7 +1099,7 @@ async function reorderLastMeal() {
 
 async function loadMyOrders(isPoll = false) {
   try {
-    myOrders = await apiFetch("/api/orders/my", { skipAuthReset: isPoll });
+    myOrders = await apiFetch("/api/orders/my", { skipAuthReset: true });
     document.getElementById("tracker-count").textContent = `(${myOrders.length})`;
 
     // Ready alert chime check
