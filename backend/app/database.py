@@ -30,7 +30,11 @@ def _load_dotenv() -> None:
 
 _load_dotenv()
 
-_raw_url = os.environ.get("DATABASE_URL", "").strip()
+_raw_url = os.environ.get("DATABASE_URL", "").strip().strip('"').strip("'")
+if _raw_url.startswith("DATABASE_URL="):
+    _raw_url = _raw_url.split("=", 1)[1].strip().strip('"').strip("'")
+if "pooler.supabase.com:5432/" in _raw_url:
+    _raw_url = _raw_url.replace("pooler.supabase.com:5432/", "pooler.supabase.com:6543/", 1)
 if _raw_url.startswith("postgres://"):
     _raw_url = _raw_url.replace("postgres://", "postgresql+pg8000://", 1)
 elif _raw_url.startswith("postgresql://"):
@@ -69,10 +73,7 @@ else:
         if os.environ.get("VERCEL"):
             engine = create_engine(
                 SQLALCHEMY_DATABASE_URL,
-                pool_pre_ping=True,
-                pool_size=2,
-                max_overflow=3,
-                pool_recycle=300,
+                poolclass=NullPool,
                 connect_args=_pg_args,
             )
         else:
