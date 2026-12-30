@@ -54,6 +54,9 @@ async function apiFetch(path, options = {}) {
       const data = await res.json();
       detail = data.detail || detail;
     } catch (_) {}
+    if (res.status === 401 && !path.startsWith("/api/auth/")) {
+      clearSession();
+    }
     throw new Error(detail);
   }
   const ctype = res.headers.get("content-type") || "";
