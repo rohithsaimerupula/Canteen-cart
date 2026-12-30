@@ -64,6 +64,44 @@ async function apiFetch(path, options = {}) {
   return res;
 }
 
+function getItemImage(item) {
+  if (item.image_url) return item.image_url;
+  const n = (item.name || "").toLowerCase();
+  if (n.includes("idli")) return "/static/assets/items/idli.svg";
+  if (n.includes("parota") || n.includes("paratha")) return "/static/assets/items/parota.svg";
+  if (n.includes("vada")) return "/static/assets/items/vada.svg";
+  if (n.includes("bonda")) return "/static/assets/items/bonda.svg";
+  if (n.includes("chapati") || n.includes("roti")) return "/static/assets/items/chapati.svg";
+  if (n.includes("non-veg meals") || n.includes("non veg meals")) return "/static/assets/items/nonveg_meals.svg";
+  if (n.includes("meals") || n.includes("thali")) return "/static/assets/items/meals.svg";
+  if (n.includes("puff")) return "/static/assets/items/puff.svg";
+  if (n.includes("samosa")) return "/static/assets/items/samosa.svg";
+  if (n.includes("roll")) return "/static/assets/items/roll.svg";
+  if (n.includes("cake") || n.includes("pastry")) return "/static/assets/items/cake.svg";
+  if (n.includes("chocolate")) return "/static/assets/items/chocolate.svg";
+  if (n.includes("cool drink") || n.includes("soda") || n.includes("cola")) return "/static/assets/items/cooldrink.svg";
+  if (n.includes("ice cream") || n.includes("icecream")) return "/static/assets/items/icecream.svg";
+  if (n.includes("fried rice") || n.includes("rice")) return "/static/assets/items/fried_rice.svg";
+  if (n.includes("noodles")) return "/static/assets/items/noodles.svg";
+  if (n.includes("mango")) return "/static/assets/items/mango_shake.svg";
+  if (n.includes("milkshake") || n.includes("shake")) return "/static/assets/items/milkshake.svg";
+  if (n.includes("juice")) return "/static/assets/items/juice.svg";
+  if (n.includes("biscuit")) return "/static/assets/items/biscuits.svg";
+  if (n.includes("stationary") || n.includes("pen") || n.includes("book")) return "/static/assets/items/stationary.svg";
+  if (n.includes("veg biryani")) return "/static/assets/items/veg_biryani.svg";
+  if (n.includes("biryani")) return "/static/assets/items/biryani.svg";
+  if (n.includes("manchuria")) return "/static/assets/items/manchuria.svg";
+
+  const cat = (item.category || "").toLowerCase();
+  if (cat === "tiffins") return "/static/assets/items/idli.svg";
+  if (cat === "meals") return "/static/assets/items/meals.svg";
+  if (cat === "biryani") return "/static/assets/items/biryani.svg";
+  if (cat === "juice") return "/static/assets/items/juice.svg";
+  if (cat === "fast foods") return "/static/assets/items/noodles.svg";
+  if (cat === "snacks") return "/static/assets/items/samosa.svg";
+  return null;
+}
+
 function categorySvg(category) {
   const colors = {
     Snacks: "#d97706",
@@ -724,7 +762,10 @@ function renderMenuGrid() {
       const soldOut = !item.is_available || item.stock_qty <= 0;
       return `<article class="menu-card">
         <div class="menu-thumb">
-          ${item.image_url ? `<img src="${item.image_url}" alt="${item.name}" />` : categorySvg(item.category)}
+          ${(() => {
+            const img = getItemImage(item);
+            return img ? `<img src="${img}" alt="${item.name}" loading="lazy" />` : categorySvg(item.category);
+          })()}
         </div>
         <div class="menu-body">
           <div class="menu-title-row" style="justify-content:space-between;">
