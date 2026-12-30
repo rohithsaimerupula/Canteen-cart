@@ -106,7 +106,7 @@ def get_current_user(
     if not user:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="User account not found",
+            detail="Session outdated — please sign in again",
         )
     return user
 
