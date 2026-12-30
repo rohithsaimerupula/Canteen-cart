@@ -293,22 +293,17 @@ async function initStudentPage() {
   update3DToggleLabel();
   updateAuthButton();
   setupFrontGate();
-  applyStudentGateVisibility();
+  const dataPromise = Promise.all([loadCanteens(), loadMenu()]);
   if (isOAuthReturn) {
-    const submitBtn = document.getElementById("front-submit-btn");
-    const googleBtn = document.getElementById("front-google-btn");
-    if (submitBtn) {
-      submitBtn.disabled = true;
-      submitBtn.textContent = "Completing Google sign-in...";
-    }
-    if (googleBtn) googleBtn.disabled = true;
     await handleGoogleOAuthCallback();
-    if (submitBtn) {
-      submitBtn.disabled = false;
-      submitBtn.innerHTML = "Sign in &rarr;";
-    }
-    if (googleBtn) googleBtn.disabled = false;
-    applyStudentGateVisibility();
+    document.documentElement.classList.remove("oauth-completing");
+  }
+  applyStudentGateVisibility();
+  await dataPromise;
+  initCampus3D();
+  renderCartBar();
+  if (authToken && currentUser?.role === "student") {
+    loadMyOrders();
   }
 
   document.getElementById("toggle-3d-btn").addEventListener("click", () => {
@@ -380,13 +375,6 @@ async function initStudentPage() {
 
   // Auth modal
   setupAuthModal();
-
-  await Promise.all([loadCanteens(), loadMenu()]);
-  initCampus3D();
-  renderCartBar();
-  if (authToken && currentUser?.role === "student") {
-    loadMyOrders();
-  }
 
   // Live 8-second polling (skips when tab is hidden)
   setInterval(async () => {

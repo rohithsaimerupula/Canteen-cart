@@ -10,6 +10,10 @@
   <link rel="stylesheet" href="/static/styles.css?v=38" />
   <script>
     try {
+      const raw = (window.location.hash || "") + (window.location.search || "");
+      if (raw.includes("access_token=")) {
+        document.documentElement.classList.add("oauth-completing");
+      }
       const t = localStorage.getItem("sch_token");
       const u = JSON.parse(localStorage.getItem("sch_user") || "null");
       if (t && u && u.role === "student") {
@@ -19,10 +23,29 @@
   </script>
   <style>
     html.has-student-session #intro-splash,
-    html.has-student-session #front-gate { display: none !important; }
+    html.has-student-session #front-gate,
+    html.oauth-completing #intro-splash,
+    html.oauth-completing #front-gate { display: none !important; }
+    #oauth-loading { display: none; }
+    html.oauth-completing #oauth-loading {
+      position: fixed; inset: 0; z-index: 9999;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+      background: #14221b; color: #fff; font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    .oauth-spinner {
+      width: 34px; height: 34px; border-radius: 50%;
+      border: 3px solid rgba(255,255,255,0.2); border-top-color: #d97757;
+      animation: oauthSpin 0.7s linear infinite;
+    }
+    @keyframes oauthSpin { to { transform: rotate(360deg); } }
   </style>
 </head>
 <body data-page="student">
+  <div id="oauth-loading" aria-live="polite">
+    <div class="oauth-spinner"></div>
+    <div style="font-size:15px;font-weight:700;">Signing you in with Google...</div>
+    <div style="font-size:12px;color:#cbd5cf;">Loading Canteen Cart · VIIT Duvvada</div>
+  </div>
   <!-- Editorial Opening Intro Splash -->
   <div id="intro-splash" class="intro-splash" aria-hidden="true">
     <div class="intro-inner">
@@ -404,6 +427,6 @@
 
   <div id="toast" class="toast"></div>
 
-  <script src="/static/app.js?v=47"></script>
+  <script src="/static/app.js?v=48"></script>
 </body>
 </html>
