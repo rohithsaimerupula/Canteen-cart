@@ -27,7 +27,7 @@ let budgetMax = 0;
 let activeGroup = null;
 let allMenuCache = safeParseJson(localStorage.getItem("sch_menu"), []);
 let menuItems = [];
-let myOrders = [];
+let myOrders = safeParseJson(localStorage.getItem("sch_orders"), []);
 let lastKnownStatuses = {};
 let soundEnabled = true;
 let qrBlobCache = {};
@@ -172,8 +172,10 @@ function saveSession(authRes) {
 function clearSession() {
   authToken = "";
   currentUser = null;
+  myOrders = [];
   localStorage.removeItem(STORAGE_TOKEN);
   localStorage.removeItem(STORAGE_USER);
+  localStorage.removeItem("sch_orders");
   document.documentElement.classList.remove("has-student-session");
 }
 
@@ -307,6 +309,7 @@ async function initStudentPage() {
   initCampus3D();
   renderCartBar();
   if (authToken && currentUser?.role === "student") {
+    if (myOrders.length) renderOrdersTracker();
     loadMyOrders();
   }
 
@@ -1059,6 +1062,7 @@ async function reorderLastMeal() {
 async function loadMyOrders(isPoll = false) {
   try {
     myOrders = await apiFetch("/api/orders/my", { skipAuthReset: isPoll });
+    localStorage.setItem("sch_orders", JSON.stringify(myOrders));
     document.getElementById("tracker-count").textContent = `(${myOrders.length})`;
 
     // Ready alert chime check

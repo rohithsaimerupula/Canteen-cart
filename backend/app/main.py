@@ -95,7 +95,7 @@ app = FastAPI(
 if FRONTEND_DIR.exists():
     app.mount("/static", StaticFiles(directory=str(FRONTEND_DIR)), name="static")
 
-_CACHE_TTL = 5.0
+_CACHE_TTL = 15.0
 _canteens_cache = {"ts": 0.0, "data": None}
 _menu_cache = {"ts": 0.0, "data": None}
 

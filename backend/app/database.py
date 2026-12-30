@@ -68,7 +68,10 @@ else:
         if os.environ.get("VERCEL"):
             engine = create_engine(
                 SQLALCHEMY_DATABASE_URL,
-                poolclass=NullPool,
+                pool_pre_ping=True,
+                pool_size=2,
+                max_overflow=3,
+                pool_recycle=300,
                 connect_args=_pg_args,
             )
         else:
