@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/static/styles.css?v=37" />
+  <link rel="stylesheet" href="/static/styles.css?v=38" />
 </head>
 <body data-page="student">
   <!-- Editorial Opening Intro Splash -->
@@ -103,10 +103,10 @@
       </a>
       <nav class="topbar-actions">
         <button id="nav-menu-btn" class="nav-link active" type="button">Menu</button>
-        <button id="nav-offers-btn" class="nav-link" type="button">Offers <span class="nav-new">NEW</span></button>
-        <button id="group-order-btn" class="nav-link" type="button">Group Order</button>
+        <button id="plan-break-nav-btn" class="nav-link" type="button">Plan Break</button>
+        <button id="group-order-btn" class="nav-link" type="button">Group</button>
         <button id="nav-orders-btn" class="nav-link" type="button">Orders <span id="tracker-count" class="mono">(0)</span></button>
-        <button id="toggle-sound-btn" class="btn btn-sm btn-ghost" type="button">Chime: ON</button>
+        <button id="toggle-sound-btn" class="btn btn-sm btn-ghost" type="button" title="Toggle Ready Chime">Chime: ON</button>
         <button id="auth-btn" class="btn btn-sm btn-primary" type="button">Profile</button>
       </nav>
     </div>
@@ -124,9 +124,9 @@
 
     <!-- MENU VIEW -->
     <section id="view-menu">
-      <div id="break-countdown-banner" class="panel" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 14px;background:linear-gradient(90deg,#123828 0%,#1d4e38 100%);color:#fff;margin-bottom:12px;">
+      <div id="break-countdown-banner" class="panel" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:11px 16px;background:linear-gradient(90deg,#123828 0%,#1d4e38 100%);color:#fff;margin-bottom:14px;">
         <span id="break-countdown-text" style="font-size:13px;font-weight:700;">Checking next college break...</span>
-        <span class="pill" style="background:rgba(255,255,255,0.16);color:#d8f3dc;">VIIT Bell Sync</span>
+        <button id="plan-break-banner-btn" class="btn btn-sm btn-accent" type="button">Plan My Break &rarr;</button>
       </div>
 
       <div id="reorder-banner" class="panel hidden" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:var(--surface-alt);">
@@ -140,11 +140,7 @@
       <div class="filter-bar">
         <div class="search-row">
           <input id="search-input" class="input" type="search" placeholder="Search samosa, dosa, biryani, juice..." />
-          <button id="veg-only-btn" class="btn btn-ghost" type="button">
-            <span class="veg-badge"></span> Veg Only
-          </button>
-          <button id="rescue-only-btn" class="btn btn-ghost" type="button">Food Rescue</button>
-          <select id="budget-filter" class="input" style="width:auto;min-width:125px;height:42px;padding:0 10px;font-size:13px;font-weight:600;">
+          <select id="budget-filter" class="input" style="width:auto;min-width:128px;height:42px;padding:0 10px;font-size:13px;font-weight:600;">
             <option value="0">All Prices</option>
             <option value="30">Under ₹30</option>
             <option value="50">Under ₹50</option>
@@ -166,6 +162,10 @@
           <button class="chip" data-cat="Meals" type="button">Meals</button>
           <button class="chip" data-cat="Fast Foods" type="button">Fast Foods</button>
           <button class="chip" data-cat="Biryani" type="button">Biryani</button>
+          <button id="veg-only-btn" class="chip" style="display:inline-flex;align-items:center;gap:5px;" type="button">
+            <span class="veg-badge"></span> Veg Only
+          </button>
+          <button id="rescue-only-btn" class="chip" type="button">Food Rescue</button>
         </div>
       </div>
 
@@ -342,11 +342,52 @@
     </div>
   </div>
 
+  <!-- Plan My Break Modal -->
+  <div id="plan-break-modal" class="modal-backdrop">
+    <div class="modal-card" style="max-width:460px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <h2 style="font-size:18px;font-weight:800;">Plan My Break</h2>
+        <button id="close-plan-break-btn" class="btn btn-sm btn-ghost" type="button">Close</button>
+      </div>
+      <p style="font-size:12.5px;color:var(--muted);margin-bottom:14px;">Tell us your break window and budget—we'll pick the fastest canteen and build your meal automatically.</p>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;">
+        <div>
+          <label style="font-size:11px;font-weight:700;color:var(--muted);display:block;margin-bottom:4px;">Break Slot</label>
+          <select id="pb-slot" class="input" style="font-size:13px;">
+            <option value="10:15 AM Break">10:15 AM Break</option>
+            <option value="1:00 PM Lunch">1:00 PM Lunch</option>
+            <option value="3:15 PM Break">3:15 PM Break</option>
+            <option value="ASAP (Immediate)">Right Now (ASAP)</option>
+          </select>
+        </div>
+        <div>
+          <label style="font-size:11px;font-weight:700;color:var(--muted);display:block;margin-bottom:4px;">Free Time</label>
+          <select id="pb-mins" class="input" style="font-size:13px;">
+            <option value="10">10 mins (Quick Grab)</option>
+            <option value="20" selected>20 mins (Standard)</option>
+            <option value="45">45 mins (Lunch)</option>
+          </select>
+        </div>
+        <div>
+          <label style="font-size:11px;font-weight:700;color:var(--muted);display:block;margin-bottom:4px;">Max Budget (₹)</label>
+          <input id="pb-budget" class="input" type="number" min="20" value="100" />
+        </div>
+        <div style="display:flex;align-items:end;padding-bottom:8px;">
+          <label style="display:flex;align-items:center;gap:7px;font-size:13px;font-weight:700;">
+            <input id="pb-veg" type="checkbox" /> Veg Only
+          </label>
+        </div>
+      </div>
+      <button id="pb-generate-btn" class="btn btn-accent" style="width:100%;margin-bottom:12px;" type="button">Recommend Best Break Plan</button>
+      <div id="pb-result"></div>
+    </div>
+  </div>
+
   </div><!-- /student-app-shell -->
 
   <div id="toast" class="toast"></div>
 
   <script src="/static/vendor/three.min.js"></script>
-  <script src="/static/app.js?v=37"></script>
+  <script src="/static/app.js?v=38"></script>
 </body>
 </html>

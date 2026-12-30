@@ -241,13 +241,7 @@ async function initStudentPage() {
   // Topbar Navigation & Profile Tabs
   document.getElementById("nav-menu-btn")?.addEventListener("click", () => switchTab("menu"));
   document.getElementById("nav-orders-btn")?.addEventListener("click", () => switchTab("profile", "orders"));
-  document.getElementById("nav-offers-btn")?.addEventListener("click", () => {
-    switchTab("menu");
-    rescueOnly = !rescueOnly;
-    document.getElementById("rescue-only-btn")?.classList.toggle("btn-accent", rescueOnly);
-    document.getElementById("nav-offers-btn")?.classList.toggle("active", rescueOnly);
-    loadMenu();
-  });
+  setupPlanMyBreak();
   document.getElementById("profile-logout-btn")?.addEventListener("click", () => {
     clearSession();
     updateAuthButton();
@@ -264,12 +258,12 @@ async function initStudentPage() {
   document.getElementById("search-input").addEventListener("input", loadMenu);
   document.getElementById("veg-only-btn").addEventListener("click", (e) => {
     vegOnly = !vegOnly;
-    e.currentTarget.classList.toggle("btn-primary", vegOnly);
+    e.currentTarget.classList.toggle("active", vegOnly);
     loadMenu();
   });
   document.getElementById("rescue-only-btn").addEventListener("click", (e) => {
     rescueOnly = !rescueOnly;
-    e.currentTarget.classList.toggle("btn-accent", rescueOnly);
+    e.currentTarget.classList.toggle("active", rescueOnly);
     loadMenu();
   });
   document.getElementById("budget-filter")?.addEventListener("change", (e) => {
@@ -279,9 +273,9 @@ async function initStudentPage() {
   updateBreakCountdown();
   setInterval(updateBreakCountdown, 30000);
   setupGroupOrdering();
-  document.querySelectorAll("#category-chips .chip").forEach((chip) => {
+  document.querySelectorAll("#category-chips .chip[data-cat]").forEach((chip) => {
     chip.addEventListener("click", () => {
-      document.querySelectorAll("#category-chips .chip").forEach((c) => c.classList.remove("active"));
+      document.querySelectorAll("#category-chips .chip[data-cat]").forEach((c) => c.classList.remove("active"));
       chip.classList.add("active");
       selectedCategory = chip.dataset.cat;
       loadMenu();
@@ -399,6 +393,104 @@ function update3DToggleLabel() {
   const btn = document.getElementById("toggle-3d-btn");
   if (btn) btn.textContent = document.body.classList.contains("lite-mode") ? "3D: LITE" : "3D: ON";
 }
+
+function setupPlanMyBreak() {
+  const modal = document.getElementById("plan-break-modal");
+  if (!modal) return;
+  const open = () => {
+    modal.classList.add("open");
+    document.getElementById("pb-result").innerHTML = "";
+  };
+  document.getElementById("plan-break-nav-btn")?.addEventListener("click", open);
+  document.getElementById("plan-break-banner-btn")?.addEventListener("click", open);
+  document.getElementById("close-plan-break-btn")?.addEventListener("click", () => modal.classList.remove("open"));
+
+  document.getElementById("pb-generate-btn")?.addEventListener("click", async () => {
+    const resEl = document.getElementById("pb-result");
+    const slot = document.getElementById("pb-slot").value;
+    const maxMins = Number(document.getElementById("pb-mins").value || 20);
+    const budget = Number(document.getElementById("pb-budget").value || 100);
+    const veg = document.getElementById("pb-veg").checked;
+
+    if (!allMenuCache.length) {
+      allMenuCache = await apiFetch("/api/menu");
+    }
+
+    const candidates = canteens
+      .filter((c) => c.is_open && c.estimated_wait_mins <= maxMins)
+      .sort((a, b) => a.estimated_wait_mins - b.estimated_wait_mins);
+
+    const chosenCanteen = candidates[0] || canteens.find((c) => c.is_open);
+    if (!chosenCanteen) {
+      resEl.innerHTML = `<div style="color:var(--red);font-size:13px;">No canteens are currently open.</div>`;
+      return;
+    }
+
+    const pool = allMenuCache
+      .filter((m) => m.canteen_id === chosenCanteen.id && m.is_available && m.stock_qty > 0 && (!veg || m.is_veg))
+      .sort((a, b) => (a.effective_price ?? a.price) - (b.effective_price ?? b.price));
+
+    if (!pool.length) {
+      resEl.innerHTML = `<div style="color:var(--muted);font-size:13px;">No matching in-stock items in ${chosenCanteen.name} yet. Add items from Admin Console first.</div>`;
+      return;
+    }
+
+    const picked = [];
+    let spent = 0;
+    const main = pool.find((m) => ["Meals", "Biryani", "Tiffins", "Fast Foods", "Snacks"].includes(m.category) && (m.effective_price ?? m.price) <= budget) || pool[0];
+    if (main && (main.effective_price ?? main.price) <= budget) {
+      picked.push(main);
+      spent += main.effective_price ?? main.price;
+    }
+    const drink = pool.find((m) => m.id !== main?.id && m.category === "Juice" && spent + (m.effective_price ?? m.price) <= budget);
+    if (drink) {
+      picked.push(drink);
+      spent += drink.effective_price ?? drink.price;
+    }
+
+    if (!picked.length) {
+      resEl.innerHTML = `<div style="color:var(--muted);font-size:13px;">No items under ₹${budget} in ${chosenCanteen.name}. Try increasing your budget.</div>`;
+      return;
+    }
+
+    window._plannedBreak = { canteen: chosenCanteen, slot, items: picked };
+    resEl.innerHTML = `<div class="panel" style="margin:0;background:var(--surface-alt);">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+        <strong>${chosenCanteen.name}</strong>
+        <span class="pill pill-ready">~${chosenCanteen.estimated_wait_mins}m wait</span>
+      </div>
+      <div style="font-size:12.5px;margin-bottom:8px;">
+        ${picked.map((p) => `<div>• <strong>${p.name}</strong> (₹${(p.effective_price ?? p.price).toFixed(0)})</div>`).join("")}
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <span class="mono" style="font-weight:800;">Total: ₹${spent.toFixed(0)} · ${slot}</span>
+        <button class="btn btn-sm btn-primary" type="button" onclick="applyBreakPlan()">Load into Tray &rarr;</button>
+      </div>
+    </div>`;
+  });
+}
+
+window.applyBreakPlan = async function () {
+  const plan = window._plannedBreak;
+  if (!plan) return;
+  await selectCanteen(plan.canteen.id);
+  cart = { canteenId: plan.canteen.id, canteenName: plan.canteen.name, items: {} };
+  for (const it of plan.items) {
+    cart.items[it.id] = { qty: 1, item: it };
+  }
+  localStorage.setItem(STORAGE_CART, JSON.stringify(cart));
+  const slotSel = document.getElementById("pickup-slot-select");
+  if (slotSel) {
+    const opt = Array.from(slotSel.options).find((o) => o.value === plan.slot && !o.disabled);
+    if (opt) slotSel.value = plan.slot;
+  }
+  document.getElementById("plan-break-modal").classList.remove("open");
+  renderMenuGrid();
+  renderCartBar();
+  renderCartDrawer();
+  document.getElementById("cart-drawer-backdrop").classList.add("open");
+  showToast(`Break plan loaded for ${plan.canteen.name}!`);
+};
 
 function switchTab(tab, profileSub = "orders") {
   const isMenu = tab === "menu";
