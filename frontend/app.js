@@ -1082,11 +1082,18 @@ async function initAdminPage() {
 
   document.getElementById("admin-login-form").addEventListener("submit", async (e) => {
     e.preventDefault();
+    const errEl = document.getElementById("admin-login-error");
+    const btn = document.getElementById("admin-login-submit");
+    if (errEl) errEl.classList.add("hidden");
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = "Signing in...";
+    }
     try {
       const res = await apiFetch("/api/auth/login", {
         method: "POST",
         body: JSON.stringify({
-          email: document.getElementById("admin-email").value.trim(),
+          email: document.getElementById("admin-email").value.trim().toLowerCase(),
           password: document.getElementById("admin-password").value,
         }),
       });
@@ -1096,7 +1103,16 @@ async function initAdminPage() {
       saveSession(res);
       enterAdminDashboard();
     } catch (err) {
+      if (errEl) {
+        errEl.textContent = err.message;
+        errEl.classList.remove("hidden");
+      }
       showToast(err.message);
+    } finally {
+      if (btn) {
+        btn.disabled = false;
+        btn.innerHTML = "Sign In to Console &rarr;";
+      }
     }
   });
 

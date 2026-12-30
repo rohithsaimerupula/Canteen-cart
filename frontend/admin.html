@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/static/styles.css?v=33" />
+  <link rel="stylesheet" href="/static/styles.css?v=34" />
 </head>
 <body data-page="admin">
   <header class="topbar">
@@ -40,7 +40,8 @@
           <label style="font-size:12px;font-weight:600;display:block;margin-bottom:4px;">Password</label>
           <input id="admin-password" class="input" type="password" placeholder="Enter password" required />
         </div>
-        <button class="btn btn-accent" style="min-height:44px;font-size:14px;" type="submit">Sign In to Console &rarr;</button>
+        <div id="admin-login-error" class="hidden" style="background:var(--red-bg);color:var(--red);padding:9px 12px;border-radius:9px;font-size:12.5px;font-weight:700;"></div>
+        <button id="admin-login-submit" class="btn btn-accent" style="min-height:44px;font-size:14px;" type="submit">Sign In to Console &rarr;</button>
       </form>
     </section>
 
@@ -236,6 +237,6 @@
   </div>
 
   <div id="toast" class="toast"></div>
-  <script src="/static/app.js?v=33"></script>
+  <script src="/static/app.js?v=34"></script>
 </body>
 </html>
