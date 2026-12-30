@@ -924,20 +924,6 @@ function renderCartDrawer() {
     ? `Ordering from: ${cart.canteenName}`
     : "Your tray is empty";
 
-  const qBanner = document.getElementById("cart-queue-banner");
-  if (qBanner) {
-    const cInfo = canteens.find((c) => c.id === cart.canteenId);
-    if (entries.length && cInfo) {
-      const ahead = cInfo.active_orders || 0;
-      qBanner.classList.remove("hidden");
-      qBanner.innerHTML = ahead === 0
-        ? `🟢 <strong>0 orders</strong> in front of you · You'll be <strong>#1</strong> in line (~${cInfo.estimated_wait_mins}m wait)`
-        : `⏳ <strong>${ahead} order${ahead > 1 ? "s" : ""}</strong> in front of you · You'll be <strong>#${ahead + 1}</strong> in line (~${cInfo.estimated_wait_mins}m wait)`;
-    } else {
-      qBanner.classList.add("hidden");
-    }
-  }
-
   if (!entries.length) {
     list.innerHTML = `<div style="color:var(--muted);font-size:13px;">Add items from any canteen menu to get started.</div>`;
     document.getElementById("cart-drawer-total").textContent = "₹0.00";
@@ -1017,19 +1003,6 @@ let isSubmittingOrder = false;
 async function placeOrder() {
   if (isSubmittingOrder) return;
   const entries = Object.values(cart.items);
-  const qBanner = document.getElementById("cart-queue-banner");
-  if (qBanner) {
-    const cInfo = canteens.find((c) => c.id === cart.canteenId);
-    if (entries.length && cInfo) {
-      const ahead = cInfo.active_orders || 0;
-      qBanner.classList.remove("hidden");
-      qBanner.innerHTML = ahead === 0
-        ? `🟢 <strong>0 orders</strong> in front of you · You'll be <strong>#1</strong> in line (~${cInfo.estimated_wait_mins}m wait)`
-        : `⏳ <strong>${ahead} order${ahead > 1 ? "s" : ""}</strong> in front of you · You'll be <strong>#${ahead + 1}</strong> in line (~${cInfo.estimated_wait_mins}m wait)`;
-    } else {
-      qBanner.classList.add("hidden");
-    }
-  }
 
   if (!entries.length) {
     showToast("Your cart is empty");
@@ -1066,7 +1039,7 @@ async function placeOrder() {
     renderCartBar();
     renderCartDrawer();
     document.getElementById("cart-drawer-backdrop").classList.remove("open");
-    showToast(`Order placed! Token: ${order.token_code}`);
+    showToast(`Order placed! Token: ${order.token_code} (${(order.orders_ahead || 0) === 0 ? "Next in line" : `${order.orders_ahead} ahead`})`);
     await loadMenu(true);
     await loadMyOrders();
     switchTab("profile", "orders");
