@@ -482,28 +482,6 @@ function setupFrontGate() {
     }
   });
 
-  const demoBtn = document.getElementById("front-demo-student-btn");
-  demoBtn.addEventListener("click", async () => {
-    demoBtn.disabled = true;
-    demoBtn.textContent = "Signing in...";
-    try {
-      const res = await apiFetch("/api/auth/login", {
-        method: "POST",
-        body: JSON.stringify({ email: "student@viit.edu", password: "student123" }),
-      });
-      saveSession(res);
-      updateAuthButton();
-      applyStudentGateVisibility();
-      showToast(`Welcome, ${res.user.name}`);
-      loadMyOrders();
-    } catch (err) {
-      showToast(err.message);
-    } finally {
-      demoBtn.disabled = false;
-      demoBtn.textContent = "Explore as a demo student";
-    }
-  });
-
   document.getElementById("front-auth-form").addEventListener("submit", async (e) => {
     e.preventDefault();
     const email = document.getElementById("front-email").value.trim();
