@@ -1153,6 +1153,7 @@ async function enterAdminDashboard() {
   document.getElementById("admin-login-section").classList.add("hidden");
   document.getElementById("admin-dashboard").classList.remove("hidden");
   document.getElementById("admin-logout-btn").classList.remove("hidden");
+  document.getElementById("admin-tv-btn")?.classList.remove("hidden");
   document.getElementById("admin-canteen-sub").textContent =
     `${currentUser.canteen_name} · ${currentUser.name}`;
   document.getElementById("form-canteen-locked").value = currentUser.canteen_name;

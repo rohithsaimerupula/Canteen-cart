@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/static/styles.css?v=32" />
+  <link rel="stylesheet" href="/static/styles.css?v=33" />
 </head>
 <body data-page="admin">
   <header class="topbar">
@@ -20,7 +20,7 @@
         </span>
       </a>
       <div class="topbar-actions">
-        <a href="/display" target="_blank" class="btn btn-sm btn-ghost">Live TV Display</a>
+        <a id="admin-tv-btn" href="/display" target="_blank" class="btn btn-sm btn-ghost hidden">Live TV Display</a>
         <button id="admin-logout-btn" class="btn btn-sm btn-primary hidden" type="button">Logout</button>
       </div>
     </div>
@@ -236,6 +236,6 @@
   </div>
 
   <div id="toast" class="toast"></div>
-  <script src="/static/app.js?v=32"></script>
+  <script src="/static/app.js?v=33"></script>
 </body>
 </html>
