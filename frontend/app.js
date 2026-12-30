@@ -15,6 +15,7 @@ let selectedCanteenId = null;
 let selectedCategory = "All";
 let vegOnly = false;
 let rescueOnly = false;
+let budgetMax = 0;
 let activeGroup = null;
 let allMenuCache = [];
 let menuItems = [];
@@ -271,6 +272,12 @@ async function initStudentPage() {
     e.currentTarget.classList.toggle("btn-accent", rescueOnly);
     loadMenu();
   });
+  document.getElementById("budget-filter")?.addEventListener("change", (e) => {
+    budgetMax = Number(e.target.value || 0);
+    loadMenu();
+  });
+  updateBreakCountdown();
+  setInterval(updateBreakCountdown, 30000);
   setupGroupOrdering();
   document.querySelectorAll("#category-chips .chip").forEach((chip) => {
     chip.addEventListener("click", () => {
@@ -412,6 +419,40 @@ function switchProfileSubtab(sub) {
     document.getElementById(`ptab-${id}`)?.classList.toggle("hidden", id !== sub);
   });
   if (sub === "favourites") renderFavourites();
+  if (sub === "payments") renderPaymentsSummary();
+}
+
+function updateBreakCountdown() {
+  const el = document.getElementById("break-countdown-text");
+  if (!el) return;
+  const now = new Date();
+  const minsNow = now.getHours() * 60 + now.getMinutes();
+  const slots = [
+    { label: "10:45 AM Break", mins: 10 * 60 + 45 },
+    { label: "1:00 PM Lunch", mins: 13 * 60 },
+    { label: "3:15 PM Break", mins: 15 * 60 + 15 },
+  ];
+  const next = slots.find((s) => s.mins > minsNow);
+  if (next) {
+    const diff = next.mins - minsNow;
+    const h = Math.floor(diff / 60);
+    const m = diff % 60;
+    el.textContent = `Next Break (${next.label}) in ${h > 0 ? `${h}h ` : ""}${m}m — Pre-order now to skip the counter line`;
+  } else {
+    el.textContent = "Evening / After-hours — Pre-order for tomorrow's 10:45 AM Break";
+  }
+}
+
+function renderPaymentsSummary() {
+  const el = document.getElementById("payments-summary");
+  if (!el) return;
+  const totalSpend = myOrders.reduce((s, o) => s + o.total_amount, 0);
+  const rescueSaved = myOrders.length * 15;
+  el.innerHTML = `
+    <div class="stat-box"><div class="stat-label">Total Campus Spend</div><div class="stat-val">₹${totalSpend.toFixed(0)}</div></div>
+    <div class="stat-box"><div class="stat-label">Orders Placed</div><div class="stat-val">${myOrders.length}</div></div>
+    <div class="stat-box"><div class="stat-label">Est. Queue &amp; Rescue Savings</div><div class="stat-val" style="color:var(--green);">₹${rescueSaved}</div></div>
+  `;
 }
 
 async function loadCanteens() {
@@ -458,7 +499,7 @@ function renderCanteenStrip() {
         <div class="swiggy-card-title">${c.name}</div>
         <div class="swiggy-card-rating">
           <span class="star-dot">★</span>
-          <span>~${c.estimated_wait_mins} mins · ${c.active_orders} in queue</span>
+          <span>~${c.estimated_wait_mins} mins · ${c.active_orders} in queue · ${c.active_orders >= 6 ? "Peak Rush" : c.active_orders >= 3 ? "Busy" : "Normal"}</span>
         </div>
         <div class="swiggy-card-sub">${c.location}</div>
       </button>`;
@@ -494,6 +535,7 @@ async function loadMenu(forceFetch = false) {
       if (selectedCategory !== "All" && m.category !== selectedCategory) return false;
       if (vegOnly && !m.is_veg) return false;
       if (rescueOnly && !m.is_rescue) return false;
+      if (budgetMax > 0 && (m.effective_price ?? m.price) > budgetMax) return false;
       if (q && !m.name.toLowerCase().includes(q)) return false;
       return true;
     });
@@ -534,6 +576,7 @@ function renderMenuGrid() {
           <div style="display:flex;gap:6px;flex-wrap:wrap;">
             ${item.is_rescue ? `<span class="pill pill-ready">Food Rescue Deal</span>` : ""}
             ${item.is_quick_grab ? `<span class="pill pill-ready">Quick Grab</span>` : ""}
+            ${/biryani|dosa|samosa|cold coffee|watermelon/i.test(item.name) ? `<span class="pill pill-placed">Campus Hit</span>` : ""}
             ${item.stock_qty > 0 && item.stock_qty <= 5 ? `<span class="pill pill-placed">Low Stock</span>` : ""}
             ${item.allergens ? `<span class="pill pill-completed" title="Allergens">${item.allergens}</span>` : ""}
           </div>
@@ -544,7 +587,14 @@ function renderMenuGrid() {
             </span>
             ${
               soldOut
-                ? `<button class="btn btn-sm" disabled>Sold Out</button>`
+                ? (() => {
+                    const alt = (allMenuCache.length ? allMenuCache : menuItems).find(
+                      (m) => m.canteen_id === item.canteen_id && m.id !== item.id && m.is_available && m.stock_qty > 0 && m.category === item.category
+                    );
+                    return alt
+                      ? `<button class="btn btn-sm btn-ghost" type="button" onclick="updateCartItem(${alt.id}, 1)" title="Out of stock — try ${alt.name}">Try: ${alt.name.split(" ")[0]}</button>`
+                      : `<button class="btn btn-sm" disabled>Sold Out</button>`;
+                  })()
                 : activeGroup
                 ? `<button class="btn btn-sm btn-accent" type="button" onclick="addToGroupOrder(${item.id})">+ Group</button>`
                 : inCartQty > 0
@@ -722,7 +772,9 @@ async function placeOrder() {
   btn.textContent = "Placing Order...";
 
   const requestId = `req-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
-  const pickupSlot = document.getElementById("pickup-slot-select")?.value || "ASAP (Immediate)";
+  const rawSlot = document.getElementById("pickup-slot-select")?.value || "ASAP (Immediate)";
+  const orderTag = document.getElementById("order-tag-select")?.value || "";
+  const pickupSlot = orderTag ? `${rawSlot} · ${orderTag}` : rawSlot;
   try {
     const order = await apiFetch("/api/orders", {
       method: "POST",
@@ -855,7 +907,11 @@ function renderOrdersTracker() {
             <div class="pass-face ${o.status === "Ready" ? "ready-glow" : ""}">
               <div style="display:flex;justify-content:space-between;align-items:center;">
                 <span style="font-size:12px;font-weight:700;color:var(--muted);">${o.canteen_name} · ${o.pickup_slot || "ASAP"}</span>
-                <span class="${statusPillClass(o.status)}">${o.status}</span>
+                <span class="${statusPillClass(o.status)}">${o.status}${
+                  o.status === "Ready" && o.ready_at
+                    ? ` · ${Math.max(0, Math.floor((Date.now() - new Date(o.ready_at + (o.ready_at.endsWith("Z") ? "" : "Z")).getTime()) / 60000))}m`
+                    : ""
+                }</span>
               </div>
               <div style="text-align:center;margin:8px 0;">
                 <div style="font-size:11px;color:var(--muted);text-transform:uppercase;">Pickup Token</div>
@@ -1437,6 +1493,16 @@ function renderGroupModal() {
         )
         .join("")
     : `<div style="font-size:12px;color:var(--muted);">No items yet — close and tap "+ Group" on menu items.</div>`;
+  const splitBox = document.getElementById("group-split-box");
+  if (splitBox) {
+    const byPerson = {};
+    for (const i of activeGroup.items) {
+      const who = i.added_by_name.split(" ")[0];
+      byPerson[who] = (byPerson[who] || 0) + i.unit_price * i.quantity;
+    }
+    const parts = Object.entries(byPerson).map(([who, amt]) => `<strong>${who}</strong>: ₹${amt.toFixed(0)}`);
+    splitBox.innerHTML = parts.length ? `<strong>Bill Split:</strong> ${parts.join(" · ")}` : "Bill Split will appear as friends add items.";
+  }
   document.getElementById("checkout-group-btn").textContent =
     `Checkout Combined Group Order (₹${activeGroup.total_amount.toFixed(0)})`;
 }

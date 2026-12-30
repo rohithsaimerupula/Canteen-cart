@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/static/styles.css?v=28" />
+  <link rel="stylesheet" href="/static/styles.css?v=29" />
 </head>
 <body data-page="student">
   <!-- Editorial Opening Intro Splash -->
@@ -120,6 +120,11 @@
 
     <!-- MENU VIEW -->
     <section id="view-menu">
+      <div id="break-countdown-banner" class="panel" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 14px;background:linear-gradient(90deg,#123828 0%,#1d4e38 100%);color:#fff;margin-bottom:12px;">
+        <span id="break-countdown-text" style="font-size:13px;font-weight:700;">Checking next college break...</span>
+        <span class="pill" style="background:rgba(255,255,255,0.16);color:#d8f3dc;">VIIT Bell Sync</span>
+      </div>
+
       <div id="reorder-banner" class="panel hidden" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:var(--surface-alt);">
         <div>
           <strong style="font-size:13px;">In a hurry?</strong>
@@ -135,6 +140,12 @@
             <span class="veg-badge"></span> Veg Only
           </button>
           <button id="rescue-only-btn" class="btn btn-ghost" type="button">Food Rescue</button>
+          <select id="budget-filter" class="input" style="width:auto;min-width:125px;height:42px;padding:0 10px;font-size:13px;font-weight:600;">
+            <option value="0">All Prices</option>
+            <option value="30">Under ₹30</option>
+            <option value="50">Under ₹50</option>
+            <option value="80">Under ₹80</option>
+          </select>
         </div>
         <div id="active-group-banner" class="banner-alert hidden" style="margin:0;background:var(--blue-bg);border-color:var(--blue);color:var(--blue);">
           <span id="active-group-text">Group Mode Active</span>
@@ -192,7 +203,8 @@
           </div>
 
           <div id="ptab-payments" class="hidden">
-            <h3 style="font-size:16px;margin-bottom:8px;">Payment Mode</h3>
+            <h3 style="font-size:16px;margin-bottom:10px;">Campus Spend &amp; Payment Mode</h3>
+            <div id="payments-summary" class="stats-grid" style="margin-bottom:12px;"></div>
             <div class="panel" style="background:var(--amber-bg);border-color:#f59e0b55;color:var(--amber);">
               <strong>Simulated / Recorded Payment — No Live Charge</strong>
               <p style="font-size:13px;margin-top:6px;">This campus prototype records order totals safely without processing real cards or UPI.</p>
@@ -244,14 +256,24 @@
       </div>
 
       <div style="margin-top:auto;border-top:1px solid var(--border);padding-top:12px;">
-        <div style="margin-bottom:10px;">
-          <label for="pickup-slot-select" style="font-size:11px;font-weight:700;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:4px;">Scheduled Pickup Slot</label>
-          <select id="pickup-slot-select" class="input">
-            <option value="ASAP (Immediate)">ASAP (Immediate)</option>
-            <option value="10:45 AM Break">10:45 AM Break</option>
-            <option value="1:00 PM Lunch">1:00 PM Lunch</option>
-            <option value="3:15 PM Break">3:15 PM Break</option>
-          </select>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
+          <div>
+            <label for="pickup-slot-select" style="font-size:11px;font-weight:700;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:4px;">Pickup Slot</label>
+            <select id="pickup-slot-select" class="input" style="font-size:12.5px;padding:8px;">
+              <option value="ASAP (Immediate)">ASAP (Immediate)</option>
+              <option value="10:45 AM Break">10:45 AM Break</option>
+              <option value="1:00 PM Lunch">1:00 PM Lunch</option>
+              <option value="3:15 PM Break">3:15 PM Break</option>
+            </select>
+          </div>
+          <div>
+            <label for="order-tag-select" style="font-size:11px;font-weight:700;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:4px;">Order Tag</label>
+            <select id="order-tag-select" class="input" style="font-size:12.5px;padding:8px;">
+              <option value="">Standard Student</option>
+              <option value="Faculty Express">Faculty Express</option>
+              <option value="Campus Event / Fest Bulk">Event / Fest Bulk</option>
+            </select>
+          </div>
         </div>
         <div style="display:flex;justify-content:space-between;font-size:16px;font-weight:700;margin-bottom:8px;">
           <span>Total</span>
@@ -307,7 +329,8 @@
           <strong class="mono" id="group-code-display" style="font-size:16px;"></strong>
           <span id="group-canteen-display" class="pill pill-completed"></span>
         </div>
-        <div id="group-items-list" style="display:flex;flex-direction:column;gap:6px;max-height:180px;overflow-y:auto;margin-bottom:10px;"></div>
+        <div id="group-items-list" style="display:flex;flex-direction:column;gap:6px;max-height:160px;overflow-y:auto;margin-bottom:8px;"></div>
+        <div id="group-split-box" class="panel" style="padding:8px 10px;margin:0 0 10px;background:var(--surface-alt);font-size:12px;"></div>
         <select id="group-pickup-slot" class="input" style="margin-bottom:10px;">
           <option value="ASAP (Immediate)">Pickup: ASAP (Immediate)</option>
           <option value="10:45 AM Break">Pickup: 10:45 AM Break</option>
@@ -324,6 +347,6 @@
   <div id="toast" class="toast"></div>
 
   <script src="/static/vendor/three.min.js"></script>
-  <script src="/static/app.js?v=28"></script>
+  <script src="/static/app.js?v=29"></script>
 </body>
 </html>
