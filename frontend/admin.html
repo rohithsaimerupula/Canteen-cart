@@ -239,7 +239,26 @@
     </div>
   </div>
 
+  <!-- Admin Handover OTP Modal -->
+  <div id="otp-handover-modal" class="modal-backdrop">
+    <div class="modal-card" style="max-width:380px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <h2 style="font-size:18px;">Verify Pickup OTP</h2>
+        <button id="close-otp-handover-btn" class="btn btn-sm btn-ghost" type="button">Close</button>
+      </div>
+      <div id="otp-handover-sub" style="font-size:12.5px;color:var(--muted);margin-bottom:12px;"></div>
+      <form id="otp-handover-form" style="display:flex;flex-direction:column;gap:10px;">
+        <input id="handover-otp-input" class="input mono" type="text" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="Enter 4-digit OTP" style="font-size:20px;text-align:center;letter-spacing:0.25em;font-weight:800;" required />
+        <div id="otp-handover-error" class="hidden" style="color:var(--red);font-size:12px;font-weight:700;"></div>
+        <button id="otp-handover-submit" class="btn btn-primary" type="submit">Verify &amp; Complete Handover</button>
+      </form>
+      <div style="margin-top:10px;font-size:11.5px;color:var(--muted);text-align:center;">
+        Or use <strong>Scan QR</strong> at the top to complete handover without OTP.
+      </div>
+    </div>
+  </div>
+
   <div id="toast" class="toast"></div>
-  <script src="/static/app.js?v=50"></script>
+  <script src="/static/app.js?v=66"></script>
 </body>
 </html>

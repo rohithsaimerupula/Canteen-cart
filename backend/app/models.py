@@ -91,6 +91,7 @@ class Order(Base):
     status = Column(String(20), nullable=False, default="Placed", index=True)
     payment_mode = Column(String(40), nullable=False, default="SIMULATED_RECORDED")
     pickup_slot = Column(String(60), nullable=False, default="ASAP (Immediate)")
+    pickup_otp = Column(String(8), nullable=True)
     total_amount = Column(Float, nullable=False)
     request_id = Column(String(64), nullable=True)
 

@@ -78,6 +78,18 @@ async def lifespan(_app: FastAPI):
         if not has_canteens:
             Base.metadata.create_all(bind=engine)
             seed_database(db)
+        try:
+            if IS_SQLITE:
+                cols = [r[1] for r in db.execute(text("PRAGMA table_info(orders)")).fetchall()]
+                if "pickup_otp" not in cols:
+                    db.execute(text("ALTER TABLE orders ADD COLUMN pickup_otp VARCHAR(8)"))
+                    db.commit()
+            else:
+                db.execute(text("ALTER TABLE orders ADD COLUMN IF NOT EXISTS pickup_otp VARCHAR(8)"))
+                db.commit()
+        except Exception as mig_exc:
+            db.rollback()
+            print(f"[lifespan] Column migration note: {mig_exc}")
     except Exception as exc:
         print(f"[lifespan] DB init warning: {exc}")
     finally:
@@ -151,7 +163,7 @@ def _menu_item_out(item: MenuItem) -> MenuItemOut:
     )
 
 
-def _order_out(order: Order, orders_ahead: int = 0) -> OrderOut:
+def _order_out(order: Order, orders_ahead: int = 0, include_otp: bool = False) -> OrderOut:
     return OrderOut(
         id=order.id,
         token_code=order.token_code,
@@ -162,6 +174,7 @@ def _order_out(order: Order, orders_ahead: int = 0) -> OrderOut:
         status=order.status,
         payment_mode=order.payment_mode,
         pickup_slot=order.pickup_slot or "ASAP (Immediate)",
+        pickup_otp=order.pickup_otp if include_otp else None,
         total_amount=round(order.total_amount, 2),
         orders_ahead=orders_ahead,
         created_at=order.created_at,
@@ -616,6 +629,7 @@ def place_order(
             status="Placed",
             payment_mode="SIMULATED_RECORDED",
             pickup_slot=(payload.pickup_slot or "ASAP (Immediate)").strip(),
+            pickup_otp=f"{secrets.randbelow(9000) + 1000}",
             total_amount=round(total_amount, 2),
             request_id=payload.request_id,
             created_at=utc_now(),
@@ -647,7 +661,7 @@ def place_order(
         .scalar()
         or 0
     )
-    return _order_out(saved, orders_ahead=int(ahead))
+    return _order_out(saved, orders_ahead=int(ahead), include_otp=True)
 
 
 @app.get("/api/orders/my", response_model=List[OrderOut])
@@ -678,7 +692,7 @@ def my_orders(
             if o.status in ("Placed", "Preparing")
             else 0
         )
-        result.append(_order_out(o, orders_ahead=ahead))
+        result.append(_order_out(o, orders_ahead=ahead, include_otp=True))
     return result
 
 
@@ -782,6 +796,13 @@ def update_order_status(
             order.preparing_at = now
         order.ready_at = now
     elif payload.status == "Completed":
+        if order.pickup_otp and not payload.qr_verified:
+            entered = (payload.otp or "").strip()
+            if entered != order.pickup_otp:
+                raise HTTPException(
+                    status_code=400,
+                    detail="Invalid Pickup OTP — ask student for their 4-digit OTP or scan their QR pass",
+                )
         if not order.ready_at:
             order.ready_at = now
         order.completed_at = now
@@ -1166,6 +1187,7 @@ def checkout_group_cart(
             status="Placed",
             payment_mode="SIMULATED_RECORDED",
             pickup_slot=(payload.pickup_slot or "ASAP (Immediate)").strip(),
+            pickup_otp=f"{secrets.randbelow(9000) + 1000}",
             total_amount=round(total_amount, 2),
             request_id=f"grp-{gc.join_code}",
             created_at=utc_now(),

@@ -1068,7 +1068,7 @@ async function placeOrder() {
     renderCartBar();
     renderCartDrawer();
     document.getElementById("cart-drawer-backdrop").classList.remove("open");
-    showToast(`Order placed! Token: ${order.token_code} (${(order.orders_ahead || 0) === 0 ? "Next in line" : `${order.orders_ahead} ahead`})`);
+    showToast(`Order placed! Token: ${order.token_code}${order.pickup_otp ? ` · OTP: ${order.pickup_otp}` : ""} (${(order.orders_ahead || 0) === 0 ? "Next in line" : `${order.orders_ahead} ahead`})`);
     await loadMenu(true);
     await loadMyOrders();
     switchTab("profile", "orders");
@@ -1247,6 +1247,11 @@ function renderOrdersTracker() {
               <div style="text-align:center;margin:8px 0;">
                 <div style="font-size:11px;color:var(--muted);text-transform:uppercase;">Pickup Token</div>
                 <div class="token-big">${o.token_code}</div>
+                ${
+                  o.pickup_otp && (o.status === "Placed" || o.status === "Preparing" || o.status === "Ready")
+                    ? `<div style="margin-top:4px;"><span class="pill pill-placed mono" style="font-size:12px;letter-spacing:0.06em;">Pickup OTP: ${o.pickup_otp}</span></div>`
+                    : ""
+                }
                 ${
                   o.status === "Placed" || o.status === "Preparing"
                     ? `<div style="margin-top:4px;font-size:11.5px;font-weight:700;color:${(o.orders_ahead || 0) === 0 ? "var(--green)" : "var(--amber)"};">
@@ -1448,6 +1453,7 @@ async function initAdminPage() {
   document.getElementById("admin-menu-form").addEventListener("submit", saveAdminMenuItem);
   document.getElementById("reset-menu-form-btn").addEventListener("click", resetMenuForm);
   setupAdminQrScanner();
+  setupHandoverOtpModal();
 
   const switchAdminTab = (tab) => {
     ["queue", "menu", "analytics"].forEach((t) => {
@@ -1589,11 +1595,57 @@ async function loadAdminOrders() {
   }
 }
 
-window.advanceOrderStatus = async function (orderId, nextStatus) {
+let pendingHandoverOrderId = null;
+function setupHandoverOtpModal() {
+  const modal = document.getElementById("otp-handover-modal");
+  const form = document.getElementById("otp-handover-form");
+  const closeBtn = document.getElementById("close-otp-handover-btn");
+  if (!modal || !form) return;
+  closeBtn?.addEventListener("click", () => modal.classList.remove("open"));
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const otp = document.getElementById("handover-otp-input").value.trim();
+    const errEl = document.getElementById("otp-handover-error");
+    const btn = document.getElementById("otp-handover-submit");
+    if (errEl) errEl.classList.add("hidden");
+    if (btn) { btn.disabled = true; btn.textContent = "Verifying..."; }
+    try {
+      await apiFetch(`/api/admin/orders/${pendingHandoverOrderId}/status`, {
+        method: "PATCH",
+        body: JSON.stringify({ status: "Completed", otp }),
+      });
+      modal.classList.remove("open");
+      showToast("OTP verified — Handover completed!");
+      await refreshAdminData();
+    } catch (err) {
+      if (errEl) {
+        errEl.textContent = err.message;
+        errEl.classList.remove("hidden");
+      }
+      showToast(err.message);
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = "Verify & Complete Handover"; }
+    }
+  });
+}
+
+window.openHandoverOtpModal = function (orderId, tokenCode) {
+  pendingHandoverOrderId = orderId;
+  const sub = document.getElementById("otp-handover-sub");
+  const input = document.getElementById("handover-otp-input");
+  const errEl = document.getElementById("otp-handover-error");
+  if (sub) sub.textContent = `Ask the student for the 4-digit Pickup OTP shown on token ${tokenCode}.`;
+  if (input) input.value = "";
+  if (errEl) errEl.classList.add("hidden");
+  document.getElementById("otp-handover-modal")?.classList.add("open");
+  setTimeout(() => input?.focus(), 60);
+};
+
+window.advanceOrderStatus = async function (orderId, nextStatus, extra = {}) {
   try {
     await apiFetch(`/api/admin/orders/${orderId}/status`, {
       method: "PATCH",
-      body: JSON.stringify({ status: nextStatus }),
+      body: JSON.stringify({ status: nextStatus, ...extra }),
     });
     showToast(`Order updated to ${nextStatus}`);
     await refreshAdminData();
@@ -1616,7 +1668,7 @@ function renderAdminOrders() {
       } else if (o.status === "Preparing") {
         actionBtn = `<button class="btn btn-sm btn-accent" type="button" onclick="advanceOrderStatus(${o.id}, 'Ready')">Mark Ready</button>`;
       } else if (o.status === "Ready") {
-        actionBtn = `<button class="btn btn-sm btn-primary" type="button" onclick="advanceOrderStatus(${o.id}, 'Completed')">Complete Handover</button>`;
+        actionBtn = `<button class="btn btn-sm btn-primary" type="button" onclick="openHandoverOtpModal(${o.id}, '${o.token_code}')">Complete Handover (OTP)</button>`;
       }
       return `<div style="border:1px solid var(--border);border-radius:12px;padding:12px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
         <div>
@@ -1957,7 +2009,7 @@ function setupAdminQrScanner() {
         <div style="font-size:12px;margin-bottom:8px;">${ord.items.map((i) => `${i.quantity}× ${i.item_name}`).join(", ")} · ₹${ord.total_amount.toFixed(0)}</div>
         ${
           ord.status === "Ready"
-            ? `<button class="btn btn-sm btn-primary" type="button" onclick="advanceOrderStatus(${ord.id}, 'Completed'); document.getElementById('qr-scan-modal').classList.remove('open');">Complete Handover</button>`
+            ? `<button class="btn btn-sm btn-primary" type="button" onclick="advanceOrderStatus(${ord.id}, 'Completed', { qr_verified: true }); document.getElementById('qr-scan-modal').classList.remove('open');">Complete Handover (QR Verified)</button>`
             : ord.status === "Preparing"
             ? `<button class="btn btn-sm btn-accent" type="button" onclick="advanceOrderStatus(${ord.id}, 'Ready'); document.getElementById('qr-scan-modal').classList.remove('open');">Mark Ready</button>`
             : ""

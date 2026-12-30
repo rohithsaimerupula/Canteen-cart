@@ -133,6 +133,8 @@ class OrderCreateRequest(BaseModel):
 
 class OrderStatusUpdateRequest(BaseModel):
     status: OrderStatusLiteral
+    otp: Optional[str] = Field(default=None, max_length=8)
+    qr_verified: bool = False
 
 
 class OrderItemOut(BaseModel):
@@ -155,6 +157,7 @@ class OrderOut(BaseModel):
     status: str
     payment_mode: str
     pickup_slot: str = "ASAP (Immediate)"
+    pickup_otp: Optional[str] = None
     payment_label: str = "Simulated / Recorded Payment — No Live Charge"
     total_amount: float
     orders_ahead: int = 0
