@@ -30,7 +30,7 @@ from .auth import (
     require_student,
     verify_password,
 )
-from .database import Base, SessionLocal, engine, get_db
+from .database import IS_SQLITE, Base, SessionLocal, engine, get_db
 from .models import Canteen, GroupCart, GroupCartItem, MenuItem, Order, OrderItem, User, VALID_CATEGORIES, utc_now
 from .schemas import (
     AdminAnalyticsOut,
@@ -216,7 +216,12 @@ def health_check(db: Session = Depends(get_db)):
         db.execute(text("SELECT 1"))
     except Exception as exc:
         db_status = f"error: {type(exc).__name__}"
-    return {"status": "ok", "frontend_exists": FRONTEND_DIR.exists(), "db": db_status}
+    return {
+        "status": "ok",
+        "frontend_exists": FRONTEND_DIR.exists(),
+        "db": db_status,
+        "db_backend": "sqlite" if IS_SQLITE else "postgres",
+    }
 
 
 @app.get("/", include_in_schema=False)
