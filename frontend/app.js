@@ -64,11 +64,24 @@ async function apiFetch(path, options = {}) {
       detail = data.detail || detail;
     } catch (_) {}
     if (res.status === 401 && hadToken && !path.startsWith("/api/auth/")) {
-      clearSession();
-      if (document.body.dataset.page === "student") {
-        updateAuthButton();
-        applyStudentGateVisibility();
-        showToast("Session expired — please sign in again");
+      let confirmedInvalid = path === "/api/auth/me";
+      if (!confirmedInvalid) {
+        try {
+          const check = await fetch(`${API}/api/auth/me`, {
+            headers: { Authorization: `Bearer ${authToken}` },
+          });
+          confirmedInvalid = check.status === 401;
+        } catch (_) {
+          confirmedInvalid = false;
+        }
+      }
+      if (confirmedInvalid) {
+        clearSession();
+        if (document.body.dataset.page === "student") {
+          updateAuthButton();
+          applyStudentGateVisibility();
+          showToast(`Session expired (${detail}) — please sign in again`);
+        }
       }
     }
     throw new Error(detail);
