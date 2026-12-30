@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/static/styles.css?v=27" />
+  <link rel="stylesheet" href="/static/styles.css?v=28" />
 </head>
 <body data-page="student">
   <!-- Editorial Opening Intro Splash -->
@@ -237,13 +237,10 @@
       <div id="cart-canteen-name" style="font-size:12px;color:var(--muted);"></div>
       <div id="cart-items-list" style="display:flex;flex-direction:column;gap:10px;"></div>
 
-      <!-- Smart Complete Your Break Suggestion -->
+      <!-- Smart Food Pairing Suggestions -->
       <div id="upsell-box" class="panel hidden" style="margin:0;background:var(--surface-alt);padding:12px;">
-        <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:var(--muted);margin-bottom:6px;">Complete Your Break</div>
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-          <span id="upsell-text" style="font-size:13px;font-weight:600;"></span>
-          <button id="upsell-add-btn" class="btn btn-sm btn-primary" type="button">+ Add</button>
-        </div>
+        <div id="upsell-title" style="font-size:11px;font-weight:800;text-transform:uppercase;color:var(--forest);margin-bottom:8px;">Pairs Well With Your Order</div>
+        <div id="upsell-list" style="display:flex;flex-direction:column;gap:8px;"></div>
       </div>
 
       <div style="margin-top:auto;border-top:1px solid var(--border);padding-top:12px;">
@@ -327,6 +324,6 @@
   <div id="toast" class="toast"></div>
 
   <script src="/static/vendor/three.min.js"></script>
-  <script src="/static/app.js?v=27"></script>
+  <script src="/static/app.js?v=28"></script>
 </body>
 </html>

@@ -652,22 +652,53 @@ function renderCartDrawer() {
   const total = entries.reduce((s, e) => s + e.qty * (e.item.effective_price ?? e.item.price), 0);
   document.getElementById("cart-drawer-total").textContent = `₹${total.toFixed(2)}`;
 
-  // Smart "Complete Your Break" Suggestion
-  const hasMain = entries.some((e) => ["Meals", "Biryani", "Tiffins", "Fast Foods"].includes(e.item.category));
-  const hasDrink = entries.some((e) => e.item.category === "Juice");
+  // Smart Food Pairing Engine (Biryani -> Cooldrink/Juice, Juice -> Snacks, etc.)
+  const PAIRING_MAP = {
+    Biryani: { cats: ["Juice", "Meals"], label: "Pairs great with Biryani" },
+    "Fast Foods": { cats: ["Juice", "Snacks"], label: "Cool down your Fast Food" },
+    Meals: { cats: ["Juice", "Snacks"], label: "Complete your Meal" },
+    Tiffins: { cats: ["Juice", "Snacks"], label: "Add a drink or snack with Tiffins" },
+    Snacks: { cats: ["Juice"], label: "Add a refreshing drink" },
+    Juice: { cats: ["Snacks", "Fast Foods"], label: "Grab a crispy bite with your drink" },
+  };
+
   const upsellBox = document.getElementById("upsell-box");
-  if (hasMain && !hasDrink && cart.canteenId === selectedCanteenId) {
-    const candidate = menuItems.find(
-      (m) => m.category === "Juice" && m.is_available && m.stock_qty > 0 && !cart.items[m.id]
-    );
-    if (candidate) {
+  const upsellTitle = document.getElementById("upsell-title");
+  const upsellList = document.getElementById("upsell-list");
+  const primaryEntry = entries.find((e) => PAIRING_MAP[e.item.category]);
+  const rule = primaryEntry ? PAIRING_MAP[primaryEntry.item.category] : null;
+  const pool = allMenuCache.length ? allMenuCache : menuItems;
+
+  if (rule && upsellBox && upsellList) {
+    const candidates = pool
+      .filter(
+        (m) =>
+          m.canteen_id === cart.canteenId &&
+          rule.cats.includes(m.category) &&
+          m.is_available &&
+          m.stock_qty > 0 &&
+          !cart.items[m.id]
+      )
+      .slice(0, 2);
+
+    if (candidates.length) {
       upsellBox.classList.remove("hidden");
-      document.getElementById("upsell-text").textContent = `Add ${candidate.name} (₹${candidate.price})?`;
-      document.getElementById("upsell-add-btn").onclick = () => updateCartItem(candidate.id, 1);
+      if (upsellTitle) upsellTitle.textContent = rule.label;
+      upsellList.innerHTML = candidates
+        .map(
+          (c) => `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:8px 10px;">
+            <div>
+              <strong style="font-size:13px;">${c.name}</strong>
+              <span style="display:block;font-size:11px;color:var(--muted);">${c.category} · ₹${(c.effective_price ?? c.price).toFixed(0)}</span>
+            </div>
+            <button class="btn btn-sm btn-primary" type="button" onclick="updateCartItem(${c.id}, 1)">+ Add</button>
+          </div>`
+        )
+        .join("");
       return;
     }
   }
-  upsellBox.classList.add("hidden");
+  if (upsellBox) upsellBox.classList.add("hidden");
 }
 
 let isSubmittingOrder = false;
