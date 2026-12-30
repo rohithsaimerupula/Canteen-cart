@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/static/styles.css?v=29" />
+  <link rel="stylesheet" href="/static/styles.css?v=30" />
 </head>
 <body data-page="student">
   <!-- Editorial Opening Intro Splash -->
@@ -261,9 +261,9 @@
             <label for="pickup-slot-select" style="font-size:11px;font-weight:700;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:4px;">Pickup Slot</label>
             <select id="pickup-slot-select" class="input" style="font-size:12.5px;padding:8px;">
               <option value="ASAP (Immediate)">ASAP (Immediate)</option>
-              <option value="10:45 AM Break">10:45 AM Break</option>
-              <option value="1:00 PM Lunch">1:00 PM Lunch</option>
-              <option value="3:15 PM Break">3:15 PM Break</option>
+              <option value="10:15 AM Break" data-hour="10" data-min="15">10:15 AM Break</option>
+              <option value="1:00 PM Lunch" data-hour="13" data-min="0">1:00 PM Lunch</option>
+              <option value="3:15 PM Break" data-hour="15" data-min="15">3:15 PM Break</option>
             </select>
           </div>
           <div>
@@ -333,7 +333,7 @@
         <div id="group-split-box" class="panel" style="padding:8px 10px;margin:0 0 10px;background:var(--surface-alt);font-size:12px;"></div>
         <select id="group-pickup-slot" class="input" style="margin-bottom:10px;">
           <option value="ASAP (Immediate)">Pickup: ASAP (Immediate)</option>
-          <option value="10:45 AM Break">Pickup: 10:45 AM Break</option>
+          <option value="10:15 AM Break">Pickup: 10:15 AM Break</option>
           <option value="1:00 PM Lunch">Pickup: 1:00 PM Lunch</option>
           <option value="3:15 PM Break">Pickup: 3:15 PM Break</option>
         </select>
@@ -347,6 +347,6 @@
   <div id="toast" class="toast"></div>
 
   <script src="/static/vendor/three.min.js"></script>
-  <script src="/static/app.js?v=29"></script>
+  <script src="/static/app.js?v=30"></script>
 </body>
 </html>

@@ -428,18 +428,31 @@ function updateBreakCountdown() {
   const now = new Date();
   const minsNow = now.getHours() * 60 + now.getMinutes();
   const slots = [
-    { label: "10:45 AM Break", mins: 10 * 60 + 45 },
+    { label: "10:15 AM Break", mins: 10 * 60 + 15 },
     { label: "1:00 PM Lunch", mins: 13 * 60 },
     { label: "3:15 PM Break", mins: 15 * 60 + 15 },
   ];
+
+  // Disable past break slots in cart selector
+  const sel = document.getElementById("pickup-slot-select");
+  if (sel) {
+    Array.from(sel.options).forEach((opt) => {
+      if (!opt.dataset.hour) return;
+      const slotMins = Number(opt.dataset.hour) * 60 + Number(opt.dataset.min);
+      const passed = minsNow >= slotMins;
+      opt.disabled = passed;
+      opt.textContent = passed ? `${opt.value} (Passed)` : `${opt.value} (Pre-book)`;
+    });
+  }
+
   const next = slots.find((s) => s.mins > minsNow);
   if (next) {
     const diff = next.mins - minsNow;
     const h = Math.floor(diff / 60);
     const m = diff % 60;
-    el.textContent = `Next Break (${next.label}) in ${h > 0 ? `${h}h ` : ""}${m}m — Pre-order now to skip the counter line`;
+    el.textContent = `Next Break (${next.label}) in ${h > 0 ? `${h}h ` : ""}${m}m — Pre-book now so kitchen preps your batch before bell`;
   } else {
-    el.textContent = "Evening / After-hours — Pre-order for tomorrow's 10:45 AM Break";
+    el.textContent = "All today's break slots passed — Order ASAP or pre-book for tomorrow's 10:15 AM Break";
   }
 }
 
@@ -1140,7 +1153,32 @@ async function enterAdminDashboard() {
 
 async function refreshAdminData() {
   if (!authToken || currentUser?.role !== "canteen_admin") return;
-  await Promise.all([loadAdminAnalytics(), loadAdminOrders(), loadAdminInventory()]);
+  await Promise.all([loadAdminAnalytics(), loadAdminOrders(), loadAdminInventory(), loadAdminBatchPrep()]);
+}
+
+async function loadAdminBatchPrep() {
+  const el = document.getElementById("admin-batch-prep");
+  if (!el) return;
+  try {
+    const batches = await apiFetch("/api/admin/batch-prep");
+    if (!batches.length) {
+      el.innerHTML = `<div style="color:var(--muted);font-size:13px;">No active pre-booked batches right now.</div>`;
+      return;
+    }
+    el.innerHTML = batches
+      .map(
+        (b) => `<div style="border:1px solid var(--border);border-radius:12px;padding:12px;background:var(--bg);">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <strong style="font-size:13px;">${b.pickup_slot}</strong>
+            <span class="pill pill-preparing">${b.orders_count} order${b.orders_count > 1 ? "s" : ""}</span>
+          </div>
+          <div style="font-size:12px;color:var(--ink);display:flex;flex-direction:column;gap:3px;">
+            ${b.items.map((it) => `<span><strong class="mono">${it.qty}×</strong> ${it.name}</span>`).join("")}
+          </div>
+        </div>`
+      )
+      .join("");
+  } catch (_) {}
 }
 
 async function loadAdminAnalytics() {

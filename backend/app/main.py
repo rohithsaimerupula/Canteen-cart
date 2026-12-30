@@ -692,6 +692,40 @@ def update_order_status(
     return _order_out(order)
 
 
+@app.get("/api/admin/batch-prep")
+def admin_batch_prep(
+    admin: User = Depends(require_canteen_admin),
+    db: Session = Depends(get_db),
+):
+    """Aggregate active pre-booked items by pickup_slot so kitchen staff can batch-cook before breaks."""
+    active_orders = (
+        db.query(Order)
+        .options(joinedload(Order.items).joinedload(OrderItem.menu_item))
+        .filter(
+            Order.canteen_id == admin.canteen_id,
+            Order.status.in_(("Placed", "Preparing")),
+        )
+        .all()
+    )
+    slots = defaultdict(lambda: defaultdict(int))
+    order_counts = defaultdict(int)
+    for o in active_orders:
+        slot = o.pickup_slot or "ASAP (Immediate)"
+        order_counts[slot] += 1
+        for oi in o.items:
+            name = oi.menu_item.name if oi.menu_item else f"Item #{oi.menu_item_id}"
+            slots[slot][name] += oi.quantity
+
+    return [
+        {
+            "pickup_slot": slot,
+            "orders_count": order_counts[slot],
+            "items": [{"name": k, "qty": v} for k, v in sorted(items_map.items(), key=lambda kv: -kv[1])],
+        }
+        for slot, items_map in slots.items()
+    ]
+
+
 @app.get("/api/admin/analytics", response_model=AdminAnalyticsOut)
 def admin_analytics(
     admin: User = Depends(require_canteen_admin),
