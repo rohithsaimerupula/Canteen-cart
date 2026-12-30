@@ -219,11 +219,16 @@ function update3DAccentForCanteen() {
 
 async function initStudentPage() {
   const splash = document.getElementById("intro-splash");
+  const isOAuthReturn = (window.location.hash + window.location.search).includes("access_token=") || (window.location.hash + window.location.search).includes("error=");
   if (splash) {
-    setTimeout(() => {
-      splash.classList.add("done");
-      setTimeout(() => splash.remove(), 700);
-    }, 2200);
+    if (isOAuthReturn) {
+      splash.remove();
+    } else {
+      setTimeout(() => {
+        splash.classList.add("done");
+        setTimeout(() => splash.remove(), 700);
+      }, 2200);
+    }
   }
 
   if (localStorage.getItem(STORAGE_LITE) === "1") {
@@ -331,9 +336,15 @@ function applyStudentGateVisibility() {
 }
 
 async function handleGoogleOAuthCallback() {
-  const hash = window.location.hash || "";
-  if (!hash.includes("access_token=")) return;
-  const params = new URLSearchParams(hash.replace(/^#/, ""));
+  const raw = window.location.hash || window.location.search || "";
+  if (!raw.includes("access_token=") && !raw.includes("error=")) return;
+  const params = new URLSearchParams(raw.replace(/^[#?]/, ""));
+  const errDesc = params.get("error_description") || params.get("error");
+  if (errDesc) {
+    history.replaceState(null, "", window.location.pathname);
+    showToast(`Google Sign-In error: ${errDesc}`);
+    return;
+  }
   const supaToken = params.get("access_token");
   if (!supaToken) return;
   history.replaceState(null, "", window.location.pathname);
