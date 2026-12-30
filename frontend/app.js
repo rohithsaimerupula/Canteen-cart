@@ -305,6 +305,7 @@ async function initStudentPage() {
   await dataPromise;
   if (!menuItems.length && allMenuCache.length && selectedCanteenId) {
     renderFilteredMenu();
+    renderPastOrderSuggestions();
   }
   initCampus3D();
   renderCartBar();
@@ -335,6 +336,7 @@ async function initStudentPage() {
     applyStudentGateVisibility();
     myOrders = [];
     renderOrdersTracker();
+    renderPastOrderSuggestions();
     showToast("Signed out");
   });
   document.querySelectorAll(".profile-nav-item").forEach((btn) => {
@@ -693,6 +695,7 @@ async function loadCanteens() {
     renderCanteenStrip();
     if (allMenuCache.length && selectedCanteenId) {
       renderFilteredMenu();
+    renderPastOrderSuggestions();
     }
     const openCanteens = canteens.filter((c) => c.is_open);
     const fastest = openCanteens.sort((a, b) => a.estimated_wait_mins - b.estimated_wait_mins)[0];
@@ -810,6 +813,7 @@ async function loadMenu(forceFetch = false) {
       reconcileCartWithMenu();
     }
     renderFilteredMenu();
+    renderPastOrderSuggestions();
   } catch (err) {
     showToast(err.message);
   }
@@ -1126,6 +1130,7 @@ async function loadMyOrders(isPoll = false) {
     }
 
     renderOrdersTracker();
+    renderPastOrderSuggestions();
   } catch (err) {
     if (!isPoll) showToast(err.message);
   }
@@ -1158,6 +1163,57 @@ window.downloadQrPass = async function (orderId, tokenCode) {
   a.download = `SmartCanteen_${tokenCode}.png`;
   a.click();
 };
+
+function renderPastOrderSuggestions() {
+  const bar = document.getElementById("past-recs-bar");
+  const list = document.getElementById("past-recs-list");
+  if (!bar || !list) return;
+  if (!myOrders.length || !allMenuCache.length) {
+    bar.classList.add("hidden");
+    return;
+  }
+
+  const itemCounts = new Map();
+  const catCounts = new Map();
+  for (const ord of myOrders) {
+    for (const oi of ord.items || []) {
+      itemCounts.set(oi.menu_item_id, (itemCounts.get(oi.menu_item_id) || 0) + oi.quantity);
+      if (oi.category) catCounts.set(oi.category, (catCounts.get(oi.category) || 0) + oi.quantity);
+    }
+  }
+
+  const scored = allMenuCache
+    .filter((m) => m.is_available && m.stock_qty > 0 && (!selectedCanteenId || m.canteen_id === selectedCanteenId))
+    .map((m) => {
+      const exact = itemCounts.get(m.id) || 0;
+      const catScore = catCounts.get(m.category) || 0;
+      return { item: m, score: exact * 10 + catScore, exact };
+    })
+    .filter((x) => x.score > 0)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 4);
+
+  if (!scored.length) {
+    bar.classList.add("hidden");
+    return;
+  }
+
+  bar.classList.remove("hidden");
+  list.innerHTML = scored
+    .map(({ item, exact }) => {
+      const img = getItemImage(item);
+      const tag = exact > 0 ? "Ordered before" : `Likes ${item.category}`;
+      return `<div style="flex:0 0 auto;min-width:210px;display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:8px 10px;">
+        ${img ? `<img src="${img}" alt="${item.name}" style="width:44px;height:44px;border-radius:8px;object-fit:cover;flex-shrink:0;" />` : ""}
+        <div style="min-width:0;flex:1;">
+          <div style="font-size:12.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${item.name}</div>
+          <div style="font-size:11px;color:var(--muted);">${tag} · ₹${(item.effective_price ?? item.price).toFixed(0)}</div>
+        </div>
+        <button class="btn btn-sm btn-primary" type="button" onclick="updateCartItem(${item.id}, 1)">+ Add</button>
+      </div>`;
+    })
+    .join("");
+}
 
 function renderOrdersTracker() {
   const wrap = document.getElementById("orders-list");

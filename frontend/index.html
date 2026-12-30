@@ -176,6 +176,11 @@
         <button id="reorder-btn" class="btn btn-sm btn-accent" type="button">1-Tap Re-Order Last Meal</button>
       </div>
 
+      <div id="past-recs-bar" class="panel hidden" style="padding:12px 14px;background:var(--surface-alt);">
+        <div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:0.06em;color:var(--forest);margin-bottom:8px;">Suggested For You · Based on your past orders</div>
+        <div id="past-recs-list" style="display:flex;gap:10px;overflow-x:auto;padding-bottom:2px;"></div>
+      </div>
+
       <div class="filter-bar">
         <div class="search-row">
           <input id="search-input" class="input" type="search" placeholder="Search samosa, dosa, biryani, juice..." />
@@ -422,6 +427,6 @@
 
   <div id="toast" class="toast"></div>
 
-  <script src="/static/app.js?v=64"></script>
+  <script src="/static/app.js?v=65"></script>
 </body>
 </html>
