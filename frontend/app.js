@@ -924,6 +924,20 @@ function renderCartDrawer() {
     ? `Ordering from: ${cart.canteenName}`
     : "Your tray is empty";
 
+  const qBanner = document.getElementById("cart-queue-banner");
+  if (qBanner) {
+    const cInfo = canteens.find((c) => c.id === cart.canteenId);
+    if (entries.length && cInfo) {
+      const ahead = cInfo.active_orders || 0;
+      qBanner.classList.remove("hidden");
+      qBanner.innerHTML = ahead === 0
+        ? `🟢 <strong>0 orders</strong> in front of you · You'll be <strong>#1</strong> in line (~${cInfo.estimated_wait_mins}m wait)`
+        : `⏳ <strong>${ahead} order${ahead > 1 ? "s" : ""}</strong> in front of you · You'll be <strong>#${ahead + 1}</strong> in line (~${cInfo.estimated_wait_mins}m wait)`;
+    } else {
+      qBanner.classList.add("hidden");
+    }
+  }
+
   if (!entries.length) {
     list.innerHTML = `<div style="color:var(--muted);font-size:13px;">Add items from any canteen menu to get started.</div>`;
     document.getElementById("cart-drawer-total").textContent = "₹0.00";
@@ -1003,6 +1017,20 @@ let isSubmittingOrder = false;
 async function placeOrder() {
   if (isSubmittingOrder) return;
   const entries = Object.values(cart.items);
+  const qBanner = document.getElementById("cart-queue-banner");
+  if (qBanner) {
+    const cInfo = canteens.find((c) => c.id === cart.canteenId);
+    if (entries.length && cInfo) {
+      const ahead = cInfo.active_orders || 0;
+      qBanner.classList.remove("hidden");
+      qBanner.innerHTML = ahead === 0
+        ? `🟢 <strong>0 orders</strong> in front of you · You'll be <strong>#1</strong> in line (~${cInfo.estimated_wait_mins}m wait)`
+        : `⏳ <strong>${ahead} order${ahead > 1 ? "s" : ""}</strong> in front of you · You'll be <strong>#${ahead + 1}</strong> in line (~${cInfo.estimated_wait_mins}m wait)`;
+    } else {
+      qBanner.classList.add("hidden");
+    }
+  }
+
   if (!entries.length) {
     showToast("Your cart is empty");
     return;
@@ -1164,6 +1192,13 @@ function renderOrdersTracker() {
               <div style="text-align:center;margin:8px 0;">
                 <div style="font-size:11px;color:var(--muted);text-transform:uppercase;">Pickup Token</div>
                 <div class="token-big">${o.token_code}</div>
+                ${
+                  o.status === "Placed" || o.status === "Preparing"
+                    ? `<div style="margin-top:4px;font-size:11.5px;font-weight:700;color:${(o.orders_ahead || 0) === 0 ? "var(--green)" : "var(--amber)"};">
+                        ${(o.orders_ahead || 0) === 0 ? "You're next in line! (0 ahead)" : `${o.orders_ahead} order${o.orders_ahead > 1 ? "s" : ""} in front of you · #${o.orders_ahead + 1} in line`}
+                      </div>`
+                    : ""
+                }
               </div>
               <div style="font-size:12px;color:var(--muted);display:flex;justify-content:space-between;align-items:center;">
                 <span>${o.items.map((i) => `${i.quantity}× ${i.item_name}`).join(", ")}</span>

@@ -157,6 +157,7 @@ class OrderOut(BaseModel):
     pickup_slot: str = "ASAP (Immediate)"
     payment_label: str = "Simulated / Recorded Payment — No Live Charge"
     total_amount: float
+    orders_ahead: int = 0
     created_at: datetime
     preparing_at: Optional[datetime] = None
     ready_at: Optional[datetime] = None

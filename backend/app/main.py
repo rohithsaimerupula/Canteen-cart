@@ -151,7 +151,7 @@ def _menu_item_out(item: MenuItem) -> MenuItemOut:
     )
 
 
-def _order_out(order: Order) -> OrderOut:
+def _order_out(order: Order, orders_ahead: int = 0) -> OrderOut:
     return OrderOut(
         id=order.id,
         token_code=order.token_code,
@@ -163,6 +163,7 @@ def _order_out(order: Order) -> OrderOut:
         payment_mode=order.payment_mode,
         pickup_slot=order.pickup_slot or "ASAP (Immediate)",
         total_amount=round(order.total_amount, 2),
+        orders_ahead=orders_ahead,
         created_at=order.created_at,
         preparing_at=order.preparing_at,
         ready_at=order.ready_at,
@@ -625,7 +626,17 @@ def place_order(
         .filter(Order.id == order.id)
         .first()
     )
-    return _order_out(saved)
+    ahead = (
+        db.query(func.count(Order.id))
+        .filter(
+            Order.canteen_id == saved.canteen_id,
+            Order.status.in_(["Placed", "Preparing"]),
+            Order.id < saved.id,
+        )
+        .scalar()
+        or 0
+    )
+    return _order_out(saved, orders_ahead=int(ahead))
 
 
 @app.get("/api/orders/my", response_model=List[OrderOut])
@@ -641,7 +652,23 @@ def my_orders(
         .limit(40)
         .all()
     )
-    return [_order_out(o) for o in orders]
+    has_active = any(o.status in ("Placed", "Preparing") for o in orders)
+    active_pairs = (
+        db.query(Order.id, Order.canteen_id)
+        .filter(Order.status.in_(["Placed", "Preparing"]))
+        .all()
+        if has_active
+        else []
+    )
+    result = []
+    for o in orders:
+        ahead = (
+            sum(1 for oid, cid in active_pairs if cid == o.canteen_id and oid < o.id)
+            if o.status in ("Placed", "Preparing")
+            else 0
+        )
+        result.append(_order_out(o, orders_ahead=ahead))
+    return result
 
 
 @app.get("/api/orders/{order_id}", response_model=OrderOut)
