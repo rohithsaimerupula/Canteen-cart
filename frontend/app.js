@@ -926,8 +926,8 @@ async function placeOrder() {
   }
   if (!authToken || currentUser?.role !== "student") {
     document.getElementById("cart-drawer-backdrop").classList.remove("open");
-    document.getElementById("auth-modal").classList.add("open");
-    showToast("Please login as a Student to place an order");
+    applyStudentGateVisibility();
+    showToast("Please sign in to place an order");
     return;
   }
 
@@ -1171,51 +1171,13 @@ function updateAuthButton() {
 }
 
 function setupAuthModal() {
-  let isRegister = false;
-  const modal = document.getElementById("auth-modal");
   const authBtn = document.getElementById("auth-btn");
-
+  if (!authBtn) return;
   authBtn.addEventListener("click", () => {
     if (authToken && currentUser?.role === "student") {
       switchTab("profile", "orders");
     } else {
-      modal.classList.add("open");
-    }
-  });
-  document.getElementById("close-auth-btn").addEventListener("click", () => modal.classList.remove("open"));
-
-  const setMode = (reg) => {
-    isRegister = reg;
-    document.getElementById("auth-name").classList.toggle("hidden", !reg);
-    document.getElementById("mode-login-btn").classList.toggle("btn-primary", !reg);
-    document.getElementById("mode-reg-btn").classList.toggle("btn-primary", reg);
-    document.getElementById("auth-submit-btn").textContent = reg ? "Create Student Account" : "Login";
-  };
-  document.getElementById("mode-login-btn").addEventListener("click", () => setMode(false));
-  document.getElementById("mode-reg-btn").addEventListener("click", () => setMode(true));
-
-  document.getElementById("demo-student-btn").addEventListener("click", () => {
-    setMode(false);
-    document.getElementById("auth-email").value = "student@viit.edu";
-    document.getElementById("auth-password").value = "student123";
-  });
-
-  document.getElementById("auth-form").addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const email = document.getElementById("auth-email").value.trim();
-    const password = document.getElementById("auth-password").value;
-    const name = document.getElementById("auth-name").value.trim();
-    try {
-      const endpoint = isRegister ? "/api/auth/register" : "/api/auth/login";
-      const body = isRegister ? { name, email, password } : { email, password };
-      const res = await apiFetch(endpoint, { method: "POST", body: JSON.stringify(body) });
-      saveSession(res);
-      updateAuthButton();
-      modal.classList.remove("open");
-      showToast(`Welcome, ${res.user.name}`);
-      await loadMyOrders();
-    } catch (err) {
-      showToast(err.message);
+      applyStudentGateVisibility();
     }
   });
 }
