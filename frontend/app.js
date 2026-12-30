@@ -1242,7 +1242,7 @@ async function initAdminPage() {
         method: "POST",
         body: JSON.stringify({
           email: document.getElementById("admin-email").value.trim().toLowerCase(),
-          password: document.getElementById("admin-password").value,
+          password: document.getElementById("admin-password").value.trim(),
         }),
       });
       if (res.user.role !== "canteen_admin") {
