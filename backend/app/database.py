@@ -43,6 +43,7 @@ if _raw_url and "?" in _raw_url:
 
 SQLALCHEMY_DATABASE_URL = _raw_url or f"sqlite:///{DB_PATH.as_posix()}"
 IS_SQLITE = SQLALCHEMY_DATABASE_URL.startswith("sqlite")
+DB_FALLBACK_REASON = "" if _raw_url else "DATABASE_URL env var is empty/missing"
 
 if IS_SQLITE:
     engine = create_engine(
@@ -83,6 +84,7 @@ else:
                 connect_args=_pg_args,
             )
     except Exception as exc:
+        DB_FALLBACK_REASON = f"{type(exc).__name__}: {exc}"
         print(f"[database] Falling back to SQLite because DATABASE_URL failed: {exc}")
         SQLALCHEMY_DATABASE_URL = f"sqlite:///{DB_PATH.as_posix()}"
         IS_SQLITE = True

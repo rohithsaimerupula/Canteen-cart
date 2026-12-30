@@ -30,7 +30,7 @@ from .auth import (
     require_student,
     verify_password,
 )
-from .database import IS_SQLITE, Base, SessionLocal, engine, get_db
+from .database import Base, DB_FALLBACK_REASON, IS_SQLITE, SessionLocal, engine, get_db
 from .models import Canteen, GroupCart, GroupCartItem, MenuItem, Order, OrderItem, User, VALID_CATEGORIES, utc_now
 from .schemas import (
     AdminAnalyticsOut,
@@ -221,6 +221,7 @@ def health_check(db: Session = Depends(get_db)):
         "frontend_exists": FRONTEND_DIR.exists(),
         "db": db_status,
         "db_backend": "sqlite" if IS_SQLITE else "postgres",
+        "db_fallback": DB_FALLBACK_REASON or None,
     }
 
 
