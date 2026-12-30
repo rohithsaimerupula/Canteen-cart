@@ -63,7 +63,7 @@ async function apiFetch(path, options = {}) {
       const data = await res.json();
       detail = data.detail || detail;
     } catch (_) {}
-    if (res.status === 401 && hadToken && !path.startsWith("/api/auth/")) {
+    if (res.status === 401 && hadToken && !options.skipAuthReset && !path.startsWith("/api/auth/")) {
       let confirmedInvalid = path === "/api/auth/me";
       if (!confirmedInvalid) {
         try {
@@ -1099,7 +1099,7 @@ async function reorderLastMeal() {
 
 async function loadMyOrders(isPoll = false) {
   try {
-    myOrders = await apiFetch("/api/orders/my");
+    myOrders = await apiFetch("/api/orders/my", { skipAuthReset: isPoll });
     document.getElementById("tracker-count").textContent = `(${myOrders.length})`;
 
     // Ready alert chime check
