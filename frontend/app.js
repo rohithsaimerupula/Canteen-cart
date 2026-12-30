@@ -1134,6 +1134,16 @@ async function initAdminPage() {
   document.getElementById("reset-menu-form-btn").addEventListener("click", resetMenuForm);
   setupAdminQrScanner();
 
+  const switchAdminTab = (tab) => {
+    ["queue", "menu", "analytics"].forEach((t) => {
+      document.getElementById(`atab-btn-${t}`)?.classList.toggle("active", t === tab);
+      document.getElementById(`atab-${t}`)?.classList.toggle("hidden", t !== tab);
+    });
+  };
+  document.getElementById("atab-btn-queue")?.addEventListener("click", () => switchAdminTab("queue"));
+  document.getElementById("atab-btn-menu")?.addEventListener("click", () => switchAdminTab("menu"));
+  document.getElementById("atab-btn-analytics")?.addEventListener("click", () => switchAdminTab("analytics"));
+
   if (authToken && currentUser?.role === "canteen_admin") {
     enterAdminDashboard();
   }

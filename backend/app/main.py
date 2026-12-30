@@ -16,7 +16,7 @@ from fastapi import Depends, FastAPI, HTTPException, Query, Response, status
 from fastapi.responses import FileResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 import qrcode
-from sqlalchemy import func
+from sqlalchemy import func, text
 from sqlalchemy.orm import Session, joinedload
 
 from .auth import (
@@ -205,8 +205,13 @@ def _assert_order_access(order: Optional[Order], user: User) -> Order:
 # ---------------------------------------------------------------------------
 
 @app.get("/api/health", include_in_schema=False)
-def health_check():
-    return {"status": "ok", "frontend_exists": FRONTEND_DIR.exists()}
+def health_check(db: Session = Depends(get_db)):
+    db_status = "ok"
+    try:
+        db.execute(text("SELECT 1"))
+    except Exception as exc:
+        db_status = f"error: {type(exc).__name__}"
+    return {"status": "ok", "frontend_exists": FRONTEND_DIR.exists(), "db": db_status}
 
 
 @app.get("/", include_in_schema=False)
