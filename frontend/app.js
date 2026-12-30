@@ -466,7 +466,7 @@ function setupFrontGate() {
     try {
       const cfg = await apiFetch("/api/config/supabase");
       const redirectTo = encodeURIComponent(window.location.origin + "/");
-      window.location.href = `${cfg.supabase_url}/auth/v1/authorize?provider=google&redirect_to=${redirectTo}`;
+      window.location.href = `${cfg.supabase_url}/auth/v1/authorize?provider=google&prompt=select_account&redirect_to=${redirectTo}`;
     } catch (err) {
       googleBtn.disabled = false;
       googleBtn.innerHTML = origHtml;
@@ -1279,12 +1279,14 @@ function renderFavourites() {
 
 function updateAuthButton() {
   const btn = document.getElementById("auth-btn");
-  if (!btn) return;
-  if (authToken && currentUser?.role === "student") {
-    btn.textContent = `👤 ${currentUser.name.split(" ")[0]}`;
-  } else {
-    btn.textContent = "Student Login";
+  if (btn) {
+    if (authToken && currentUser?.role === "student") {
+      btn.textContent = `👤 ${currentUser.name.split(" ")[0]}`;
+    } else {
+      btn.textContent = "Student Login";
+    }
   }
+  updateProfileHeader();
 }
 
 function setupAuthModal() {

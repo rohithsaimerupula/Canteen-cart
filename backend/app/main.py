@@ -366,6 +366,10 @@ def google_oauth_exchange(payload: GoogleAuthRequest, db: Session = Depends(get_
         db.add(user)
         db.commit()
         db.refresh(user)
+    elif full_name and user.name != full_name:
+        user.name = full_name
+        db.commit()
+        db.refresh(user)
 
     return AuthResponse(access_token=create_access_token(user), user=_user_out(user))
 
