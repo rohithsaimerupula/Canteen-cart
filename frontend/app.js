@@ -6,9 +6,17 @@ const STORAGE_USER = "sch_user";
 const STORAGE_CART = "sch_cart";
 const STORAGE_LITE = "sch_lite";
 
+function safeParseJson(raw, fallback) {
+  try {
+    return raw ? JSON.parse(raw) : fallback;
+  } catch (_) {
+    return fallback;
+  }
+}
+
 let authToken = localStorage.getItem(STORAGE_TOKEN) || "";
-let currentUser = JSON.parse(localStorage.getItem(STORAGE_USER) || "null");
-let cart = JSON.parse(localStorage.getItem(STORAGE_CART) || '{"canteenId":null,"canteenName":"","items":{}}');
+let currentUser = safeParseJson(localStorage.getItem(STORAGE_USER), null);
+let cart = safeParseJson(localStorage.getItem(STORAGE_CART), { canteenId: null, canteenName: "", items: {} });
 
 let canteens = [];
 let selectedCanteenId = null;
@@ -56,6 +64,11 @@ async function apiFetch(path, options = {}) {
     } catch (_) {}
     if (res.status === 401 && !path.startsWith("/api/auth/")) {
       clearSession();
+      if (document.body.dataset.page === "student") {
+        updateAuthButton();
+        applyStudentGateVisibility();
+        showToast("Session expired — please sign in again");
+      }
     }
     throw new Error(detail);
   }
@@ -152,6 +165,9 @@ function saveSession(authRes) {
   currentUser = authRes.user;
   localStorage.setItem(STORAGE_TOKEN, authToken);
   localStorage.setItem(STORAGE_USER, JSON.stringify(currentUser));
+  if (currentUser?.role === "student") {
+    document.documentElement.classList.add("has-student-session");
+  }
 }
 
 function clearSession() {
@@ -159,6 +175,7 @@ function clearSession() {
   currentUser = null;
   localStorage.removeItem(STORAGE_TOKEN);
   localStorage.removeItem(STORAGE_USER);
+  document.documentElement.classList.remove("has-student-session");
 }
 
 // ---------------------------------------------------------------------------
@@ -258,14 +275,15 @@ function update3DAccentForCanteen() {
 async function initStudentPage() {
   const splash = document.getElementById("intro-splash");
   const isOAuthReturn = (window.location.hash + window.location.search).includes("access_token=") || (window.location.hash + window.location.search).includes("error=");
+  const hasExistingSession = Boolean(authToken && currentUser?.role === "student");
   if (splash) {
-    if (isOAuthReturn) {
+    if (isOAuthReturn || hasExistingSession) {
       splash.remove();
     } else {
       setTimeout(() => {
         splash.classList.add("done");
         setTimeout(() => splash.remove(), 700);
-      }, 2200);
+      }, 1500);
     }
   }
 
@@ -274,9 +292,24 @@ async function initStudentPage() {
   }
   update3DToggleLabel();
   updateAuthButton();
-  await handleGoogleOAuthCallback();
   setupFrontGate();
   applyStudentGateVisibility();
+  if (isOAuthReturn) {
+    const submitBtn = document.getElementById("front-submit-btn");
+    const googleBtn = document.getElementById("front-google-btn");
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Completing Google sign-in...";
+    }
+    if (googleBtn) googleBtn.disabled = true;
+    await handleGoogleOAuthCallback();
+    if (submitBtn) {
+      submitBtn.disabled = false;
+      submitBtn.innerHTML = "Sign in &rarr;";
+    }
+    if (googleBtn) googleBtn.disabled = false;
+    applyStudentGateVisibility();
+  }
 
   document.getElementById("toggle-3d-btn").addEventListener("click", () => {
     document.body.classList.toggle("lite-mode");
@@ -348,12 +381,11 @@ async function initStudentPage() {
   // Auth modal
   setupAuthModal();
 
-  await loadCanteens();
+  await Promise.all([loadCanteens(), loadMenu()]);
   initCampus3D();
-  await loadMenu();
   renderCartBar();
   if (authToken && currentUser?.role === "student") {
-    await loadMyOrders();
+    loadMyOrders();
   }
 
   // Live 8-second polling (skips when tab is hidden)
@@ -428,17 +460,26 @@ function setupFrontGate() {
     });
   }
 
-  document.getElementById("front-google-btn")?.addEventListener("click", async () => {
+  const googleBtn = document.getElementById("front-google-btn");
+  googleBtn?.addEventListener("click", async () => {
+    googleBtn.disabled = true;
+    const origHtml = googleBtn.innerHTML;
+    googleBtn.textContent = "Redirecting to Google...";
     try {
       const cfg = await apiFetch("/api/config/supabase");
       const redirectTo = encodeURIComponent(window.location.origin + "/");
       window.location.href = `${cfg.supabase_url}/auth/v1/authorize?provider=google&redirect_to=${redirectTo}`;
     } catch (err) {
+      googleBtn.disabled = false;
+      googleBtn.innerHTML = origHtml;
       showToast("Could not start Google sign-in");
     }
   });
 
-  document.getElementById("front-demo-student-btn").addEventListener("click", async () => {
+  const demoBtn = document.getElementById("front-demo-student-btn");
+  demoBtn.addEventListener("click", async () => {
+    demoBtn.disabled = true;
+    demoBtn.textContent = "Signing in...";
     try {
       const res = await apiFetch("/api/auth/login", {
         method: "POST",
@@ -448,9 +489,12 @@ function setupFrontGate() {
       updateAuthButton();
       applyStudentGateVisibility();
       showToast(`Welcome, ${res.user.name}`);
-      await loadMyOrders();
+      loadMyOrders();
     } catch (err) {
       showToast(err.message);
+    } finally {
+      demoBtn.disabled = false;
+      demoBtn.textContent = "Explore as a demo student";
     }
   });
 
@@ -459,6 +503,8 @@ function setupFrontGate() {
     const email = document.getElementById("front-email").value.trim();
     const password = document.getElementById("front-password").value;
     const name = document.getElementById("front-name").value.trim();
+    submitBtn.disabled = true;
+    submitBtn.textContent = isReg ? "Creating account..." : "Signing in...";
     try {
       const endpoint = isReg ? "/api/auth/register" : "/api/auth/login";
       const body = isReg ? { name, email, password } : { email, password };
@@ -470,9 +516,12 @@ function setupFrontGate() {
       updateAuthButton();
       applyStudentGateVisibility();
       showToast(`Welcome, ${res.user.name}`);
-      await loadMyOrders();
+      loadMyOrders();
     } catch (err) {
       showToast(err.message);
+    } finally {
+      submitBtn.disabled = false;
+      syncFormUI();
     }
   });
 }
