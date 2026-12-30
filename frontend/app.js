@@ -138,6 +138,11 @@ const CANTEEN_MEDIA = {
       "/static/assets/canteens/dharithri_counter.jpg",
     ],
   },
+  3: {
+    photos: [
+      "/static/assets/canteens/foodbites_main.jpg",
+    ],
+  },
 };
 
 const cineState = {
