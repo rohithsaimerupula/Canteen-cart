@@ -68,7 +68,10 @@
           </div>
           <div>
             <label style="font-size:12px;font-weight:600;display:block;margin-bottom:4px;">Password</label>
-            <input id="front-password" class="input" type="password" placeholder="Enter your password" required />
+            <div style="position:relative;">
+              <input id="front-password" class="input" style="padding-right:64px;" type="password" placeholder="Enter your password" required />
+              <button id="toggle-front-pw" type="button" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);border:none;background:var(--surface-alt);color:var(--ink);font-size:11px;font-weight:700;padding:5px 9px;border-radius:7px;cursor:pointer;">Show</button>
+            </div>
           </div>
           <button id="front-submit-btn" class="btn btn-accent" style="width:100%;min-height:44px;font-size:14px;" type="submit">Sign in &rarr;</button>
         </form>
@@ -347,6 +350,6 @@
   <div id="toast" class="toast"></div>
 
   <script src="/static/vendor/three.min.js"></script>
-  <script src="/static/app.js?v=30"></script>
+  <script src="/static/app.js?v=35"></script>
 </body>
 </html>

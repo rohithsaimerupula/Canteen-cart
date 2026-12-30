@@ -346,6 +346,16 @@ function setupFrontGate() {
 
   regBtn.addEventListener("click", () => { isReg = !isReg; syncFormUI(); });
 
+  const toggleFrontPw = document.getElementById("toggle-front-pw");
+  const frontPw = document.getElementById("front-password");
+  if (toggleFrontPw && frontPw) {
+    toggleFrontPw.addEventListener("click", () => {
+      const show = frontPw.type === "password";
+      frontPw.type = show ? "text" : "password";
+      toggleFrontPw.textContent = show ? "Hide" : "Show";
+    });
+  }
+
   document.getElementById("front-demo-student-btn").addEventListener("click", async () => {
     try {
       const res = await apiFetch("/api/auth/login", {
@@ -1073,6 +1083,16 @@ function setupAuthModal() {
 // ---------------------------------------------------------------------------
 
 async function initAdminPage() {
+  const toggleAdminPw = document.getElementById("toggle-admin-pw");
+  const adminPw = document.getElementById("admin-password");
+  if (toggleAdminPw && adminPw) {
+    toggleAdminPw.addEventListener("click", () => {
+      const show = adminPw.type === "password";
+      adminPw.type = show ? "text" : "password";
+      toggleAdminPw.textContent = show ? "Hide" : "Show";
+    });
+  }
+
   document.querySelectorAll(".demo-admin-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
       document.getElementById("admin-email").value = btn.dataset.email;
