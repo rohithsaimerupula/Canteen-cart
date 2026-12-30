@@ -54,6 +54,7 @@ function showToast(msg) {
 
 async function apiFetch(path, options = {}) {
   const headers = Object.assign({ "Content-Type": "application/json" }, options.headers || {});
+  const hadToken = Boolean(authToken);
   if (authToken) headers["Authorization"] = `Bearer ${authToken}`;
   const res = await fetch(`${API}${path}`, { ...options, headers });
   if (!res.ok) {
@@ -62,7 +63,7 @@ async function apiFetch(path, options = {}) {
       const data = await res.json();
       detail = data.detail || detail;
     } catch (_) {}
-    if (res.status === 401 && !path.startsWith("/api/auth/")) {
+    if (res.status === 401 && hadToken && !path.startsWith("/api/auth/")) {
       clearSession();
       if (document.body.dataset.page === "student") {
         updateAuthButton();

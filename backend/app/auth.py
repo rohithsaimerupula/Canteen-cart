@@ -18,7 +18,7 @@ from .models import User
 
 # Deterministic fallback key for local offline dev; override via env in production.
 SECRET_KEY = os.environ.get("CANTEEN_SECRET_KEY", "agentix-2k26-smart-canteen-local-key")
-TOKEN_TTL_SECONDS = 60 * 60 * 24 * 7  # 7 days
+TOKEN_TTL_SECONDS = 60 * 60 * 24 * 30  # 30 days
 PBKDF2_ITERATIONS = 120_000
 
 security = HTTPBearer(auto_error=False)
