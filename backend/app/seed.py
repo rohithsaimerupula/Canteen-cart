@@ -45,25 +45,25 @@ def seed_database(db: Session) -> None:
         password_hash=hash_password("student123"),
     )
     admin_main = User(
-        name="Main Block Manager",
-        email="admin.main@viit.edu",
+        name="Annapurna Canteen Manager",
+        email="admin.annapurna@gmail.com",
         role="canteen_admin",
         canteen_id=main_c.id,
-        password_hash=hash_password("admin123"),
+        password_hash=hash_password("Rohithsai123"),
     )
     admin_sagara = User(
-        name="Sagara Court Manager",
-        email="admin.sagara@viit.edu",
+        name="Dharithri Block Manager",
+        email="admin.dharithri@gmail.com",
         role="canteen_admin",
         canteen_id=sagara_c.id,
-        password_hash=hash_password("admin123"),
+        password_hash=hash_password("Rohithsai123"),
     )
     admin_juice = User(
-        name="Juice Corner Manager",
-        email="admin.juice@viit.edu",
+        name="Food Bites Manager",
+        email="admin.foodbites@gmail.com",
         role="canteen_admin",
         canteen_id=juice_c.id,
-        password_hash=hash_password("admin123"),
+        password_hash=hash_password("Rohithsai123"),
     )
     db.add_all([demo_student, admin_main, admin_sagara, admin_juice])
     db.flush()
