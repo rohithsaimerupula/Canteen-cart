@@ -103,10 +103,22 @@ def get_current_user(
     user = db.query(User).filter(User.id == payload.get("sub")).first()
     if not user and payload.get("email"):
         user = db.query(User).filter(User.email == payload.get("email")).first()
+    if not user and payload.get("role") == "student" and payload.get("email"):
+        email = str(payload["email"]).strip().lower()
+        user = User(
+            name=email.split("@")[0],
+            email=email,
+            role="student",
+            canteen_id=None,
+            password_hash=hash_password(secrets.token_urlsafe(24)),
+        )
+        db.add(user)
+        db.commit()
+        db.refresh(user)
     if not user:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Session outdated — please sign in again",
+            detail="Old session cleared — please sign in once",
         )
     return user
 

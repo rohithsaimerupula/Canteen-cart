@@ -62,6 +62,13 @@ async function apiFetch(path, options = {}) {
       const data = await res.json();
       detail = data.detail || detail;
     } catch (_) {}
+    if (res.status === 401 && detail.includes("Old session cleared")) {
+      clearSession();
+      if (document.body.dataset.page === "student") {
+        updateAuthButton();
+        applyStudentGateVisibility();
+      }
+    }
     throw new Error(detail);
   }
   const ctype = res.headers.get("content-type") || "";
