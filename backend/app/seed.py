@@ -66,4 +66,50 @@ def seed_database(db: Session) -> None:
         password_hash=hash_password("Rohithsai123"),
     )
     db.add_all([demo_student, admin_main, admin_sagara, admin_juice])
+    db.flush()
+
+    real_items = [
+        (main_c.id, "Idli", "Tiffins", 30.0, 40, True, "Lentils"),
+        (main_c.id, "Parota", "Tiffins", 40.0, 30, True, "Gluten (Wheat)"),
+        (main_c.id, "Vada", "Tiffins", 25.0, 35, True, "Lentils"),
+        (main_c.id, "Bonda", "Tiffins", 30.0, 30, True, "Gluten"),
+        (main_c.id, "Chapati", "Tiffins", 35.0, 25, True, "Gluten (Wheat)"),
+        (main_c.id, "Veg Meals", "Meals", 70.0, 30, True, "Dairy"),
+        (main_c.id, "Non-Veg Meals", "Meals", 110.0, 25, False, "Dairy"),
+        (main_c.id, "Veg Puff", "Snacks", 20.0, 40, True, "Gluten"),
+        (main_c.id, "Non-Veg Puff", "Snacks", 30.0, 30, False, "Gluten, Egg"),
+        (main_c.id, "Samosa", "Snacks", 15.0, 50, True, "Gluten"),
+        (main_c.id, "Veg Roll", "Snacks", 40.0, 25, True, "Gluten"),
+        (main_c.id, "Chicken Roll", "Snacks", 60.0, 20, False, "Gluten, Egg"),
+        (main_c.id, "Pastry Cake", "Snacks", 35.0, 20, True, "Dairy, Gluten"),
+        (main_c.id, "Chocolates", "Snacks", 20.0, 45, True, "Dairy, Soy"),
+        (main_c.id, "Cool Drinks", "Snacks", 20.0, 50, True, None),
+        (main_c.id, "Ice Cream", "Snacks", 30.0, 35, True, "Dairy"),
+        (main_c.id, "Veg Fried Rice", "Fast Foods", 70.0, 25, True, "Soy"),
+        (main_c.id, "Chicken Fried Rice", "Fast Foods", 95.0, 25, False, "Egg, Soy"),
+        (main_c.id, "Veg Noodles", "Fast Foods", 70.0, 25, True, "Gluten, Soy"),
+        (main_c.id, "Egg Noodles", "Fast Foods", 80.0, 20, False, "Egg, Gluten"),
+        (main_c.id, "Chicken Noodles", "Fast Foods", 95.0, 20, False, "Egg, Gluten"),
+        (main_c.id, "Fresh Fruit Juice", "Juice", 35.0, 35, True, None),
+        (main_c.id, "Chocolate Milkshake", "Juice", 50.0, 25, True, "Dairy"),
+        (main_c.id, "Mango Milkshake", "Juice", 50.0, 25, True, "Dairy"),
+        (sagara_c.id, "Biscuits Pack", "Snacks", 15.0, 50, True, "Gluten"),
+        (sagara_c.id, "Chocolates", "Snacks", 20.0, 50, True, "Dairy, Soy"),
+        (sagara_c.id, "Veg Puff", "Snacks", 20.0, 35, True, "Gluten"),
+        (sagara_c.id, "Egg Puff", "Snacks", 25.0, 30, False, "Gluten, Egg"),
+        (sagara_c.id, "Cup Cake & Pastry", "Snacks", 30.0, 25, True, "Dairy, Gluten"),
+        (sagara_c.id, "Stationary Items (Pen / Book)", "Snacks", 25.0, 40, True, None),
+        (juice_c.id, "Chicken Dum Biryani", "Biryani", 130.0, 30, False, "Dairy"),
+        (juice_c.id, "Chicken Fry Biryani", "Biryani", 140.0, 25, False, "Dairy"),
+        (juice_c.id, "Veg Biryani", "Biryani", 90.0, 25, True, "Dairy"),
+        (juice_c.id, "Veg Noodles", "Fast Foods", 70.0, 25, True, "Gluten, Soy"),
+        (juice_c.id, "Chicken Noodles", "Fast Foods", 95.0, 25, False, "Egg, Gluten"),
+        (juice_c.id, "Veg Manchuria", "Fast Foods", 75.0, 25, True, "Gluten, Soy"),
+        (juice_c.id, "Chicken Manchuria", "Fast Foods", 100.0, 20, False, "Gluten, Soy"),
+    ]
+    for cid, name, cat, price, stock, is_veg, allergens in real_items:
+        db.add(MenuItem(
+            canteen_id=cid, name=name, category=cat, price=price,
+            stock_qty=stock, is_available=True, is_veg=is_veg, allergens=allergens
+        ))
     db.commit()
