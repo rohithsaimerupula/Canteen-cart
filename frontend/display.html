@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Live Counter Display — Canteen Cart VIIT</title>
+  <title>Live Counter Display — Canteen Cart</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
@@ -11,21 +11,22 @@
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: "Plus Jakarta Sans", system-ui, sans-serif;
-      background: #0f1412;
-      color: #f8fafc;
+      background: #f8f6f2;
+      color: #181817;
       min-height: 100vh;
       display: flex;
       flex-direction: column;
     }
     .kiosk-head {
-      background: #143828;
-      border-bottom: 2px solid #24573f;
-      padding: 14px 24px;
+      background: linear-gradient(135deg, #123828 0%, #1d4e38 100%);
+      color: #fff;
+      padding: 16px 26px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 14px;
       flex-wrap: wrap;
+      box-shadow: 0 4px 16px rgba(18, 56, 40, 0.18);
     }
     .kiosk-brand {
       display: flex;
@@ -33,9 +34,9 @@
       gap: 12px;
     }
     .kiosk-mark {
-      width: 40px;
-      height: 40px;
-      border-radius: 10px;
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
       background: #e05a22;
       color: #fff;
       display: grid;
@@ -43,82 +44,72 @@
       font-weight: 800;
       font-size: 16px;
     }
-    .kiosk-controls {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-    .kiosk-select {
-      background: #0f1412;
-      color: #fff;
-      border: 1px solid #335c47;
-      border-radius: 10px;
-      padding: 8px 14px;
-      font-family: inherit;
-      font-size: 14px;
-      font-weight: 700;
-    }
     .kiosk-clock {
       font-family: "JetBrains Mono", monospace;
-      font-size: 18px;
+      font-size: 20px;
       font-weight: 800;
-      color: #bbf7d0;
+      background: rgba(255, 255, 255, 0.14);
+      padding: 6px 14px;
+      border-radius: 10px;
     }
     .kiosk-grid {
       flex: 1;
       display: grid;
       grid-template-columns: 1fr;
-      gap: 18px;
-      padding: 20px 24px;
+      gap: 20px;
+      padding: 22px 26px;
+      max-width: 1400px;
+      width: 100%;
+      margin: 0 auto;
     }
     @media (min-width: 860px) {
       .kiosk-grid {
-        grid-template-columns: 1fr 1.25fr;
+        grid-template-columns: 1fr 1.2fr;
       }
     }
     .board-col {
-      background: #171d1a;
-      border: 1px solid #26312b;
-      border-radius: 18px;
+      background: #ffffff;
+      border: 1px solid #e6e0d6;
+      border-radius: 20px;
       overflow: hidden;
       display: flex;
       flex-direction: column;
+      box-shadow: 0 8px 24px rgba(24, 24, 23, 0.06);
     }
     .board-head {
-      padding: 16px 20px;
-      font-size: 18px;
+      padding: 16px 22px;
+      font-size: 17px;
       font-weight: 800;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.03em;
       display: flex;
       justify-content: space-between;
       align-items: center;
     }
-    .head-prep { background: #1e293b; color: #93c5fd; border-bottom: 2px solid #3b82f6; }
-    .head-ready { background: #14532d; color: #dcfce7; border-bottom: 2px solid #22c55e; }
+    .head-prep { background: #eff6ff; color: #1d4ed8; border-bottom: 2px solid #bfdbfe; }
+    .head-ready { background: #15803d; color: #ffffff; border-bottom: 2px solid #166534; }
     .token-grid {
-      padding: 18px;
+      padding: 20px;
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
       gap: 14px;
       align-content: start;
     }
     .token-tile {
-      background: #202824;
-      border: 1px solid #334039;
+      background: #f8f6f2;
+      border: 1.5px solid #e6e0d6;
       border-radius: 14px;
       padding: 16px;
       text-align: center;
     }
     .token-tile.ready {
-      background: #166534;
-      border: 2px solid #4ade80;
-      box-shadow: 0 0 24px rgba(74, 222, 128, 0.22);
+      background: #dcfce7;
+      border: 2px solid #15803d;
+      color: #14532d;
       animation: pulseGlow 2s infinite;
     }
     @keyframes pulseGlow {
-      0%, 100% { box-shadow: 0 0 18px rgba(74, 222, 128, 0.2); }
-      50% { box-shadow: 0 0 32px rgba(74, 222, 128, 0.45); }
+      0%, 100% { box-shadow: 0 0 0 0 rgba(21, 128, 61, 0.28); }
+      50% { box-shadow: 0 0 0 10px rgba(21, 128, 61, 0); }
     }
     .token-code {
       font-family: "JetBrains Mono", monospace;
@@ -128,15 +119,16 @@
     }
     .token-meta {
       font-size: 12px;
-      color: #cbd5e1;
+      color: #6b665e;
       margin-top: 6px;
-      font-weight: 600;
+      font-weight: 700;
     }
+    .token-tile.ready .token-meta { color: #15803d; }
     .empty-msg {
-      padding: 40px 20px;
+      padding: 48px 20px;
       text-align: center;
-      color: #64748b;
-      font-size: 15px;
+      color: #6b665e;
+      font-size: 14px;
       grid-column: 1 / -1;
     }
   </style>
@@ -146,16 +138,11 @@
     <div class="kiosk-brand">
       <div class="kiosk-mark">CC</div>
       <div>
-        <div style="font-size:18px;font-weight:800;">CANTEEN CART · LIVE TOKEN DISPLAY</div>
+        <div id="kiosk-canteen-title" style="font-size:20px;font-weight:800;">CANTEEN CART · LIVE TOKEN DISPLAY</div>
         <div style="font-size:12px;color:#bbf7d0;">VIIT Duvvada · Auto-syncing every 4s</div>
       </div>
     </div>
-    <div class="kiosk-controls">
-      <select id="kiosk-canteen" class="kiosk-select">
-        <option value="">All Campus Canteens</option>
-      </select>
-      <span id="kiosk-clock" class="kiosk-clock">--:--</span>
-    </div>
+    <span id="kiosk-clock" class="kiosk-clock">--:--</span>
   </header>
 
   <main class="kiosk-grid">
@@ -177,21 +164,22 @@
   </main>
 
   <script>
-    const sel = document.getElementById("kiosk-canteen");
-    async function loadCanteens() {
+    const params = new URLSearchParams(window.location.search);
+    const lockedCanteenId = params.get("canteen_id");
+
+    async function initCanteenHeader() {
+      if (!lockedCanteenId) return;
       const res = await fetch("/api/canteens");
       const list = await res.json();
-      list.forEach((c) => {
-        const opt = document.createElement("option");
-        opt.value = c.id;
-        opt.textContent = c.name;
-        sel.appendChild(opt);
-      });
+      const found = list.find((c) => String(c.id) === String(lockedCanteenId));
+      if (found) {
+        document.getElementById("kiosk-canteen-title").textContent = found.name.toUpperCase() + " · LIVE PICKUP BOARD";
+      }
     }
 
     async function refreshBoard() {
-      const cid = sel.value ? `?canteen_id=${sel.value}` : "";
-      const res = await fetch(`/api/display${cid}`);
+      const qs = lockedCanteenId ? `?canteen_id=${encodeURIComponent(lockedCanteenId)}` : "";
+      const res = await fetch(`/api/display${qs}`);
       const data = await res.json();
       document.getElementById("prep-count").textContent = data.preparing.length;
       document.getElementById("ready-count").textContent = data.ready.length;
@@ -200,17 +188,15 @@
         ? data.preparing.map((o) => `
             <div class="token-tile">
               <div class="token-code">${o.token_code}</div>
-              <div class="token-meta">${o.canteen_name}</div>
-              <div class="token-meta" style="color:#93c5fd;">${o.status} · ${o.pickup_slot}</div>
+              <div class="token-meta">${o.status} · ${o.pickup_slot}</div>
             </div>`).join("")
-        : `<div class="empty-msg">No orders currently in kitchen queue</div>`;
+        : `<div class="empty-msg">No orders in kitchen queue right now</div>`;
 
       document.getElementById("ready-grid").innerHTML = data.ready.length
         ? data.ready.map((o) => `
             <div class="token-tile ready">
               <div class="token-code">${o.token_code}</div>
-              <div class="token-meta">${o.canteen_name}</div>
-              <div class="token-meta" style="color:#bbf7d0;">COLLECT AT COUNTER</div>
+              <div class="token-meta">COLLECT AT COUNTER</div>
             </div>`).join("")
         : `<div class="empty-msg">No tokens waiting for pickup right now</div>`;
     }
@@ -220,8 +206,7 @@
         new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
     }
 
-    sel.addEventListener("change", refreshBoard);
-    loadCanteens().then(refreshBoard);
+    initCanteenHeader().then(refreshBoard);
     updateClock();
     setInterval(updateClock, 1000);
     setInterval(() => { if (!document.hidden) refreshBoard(); }, 4000);
