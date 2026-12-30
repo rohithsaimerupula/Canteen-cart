@@ -407,7 +407,10 @@ async function handleGoogleOAuthCallback() {
   const errDesc = params.get("error_description") || params.get("error");
   if (errDesc) {
     history.replaceState(null, "", window.location.pathname);
-    showToast(`Google Sign-In error: ${errDesc}`);
+    if (!authToken || currentUser?.role !== "student") {
+      const friendly = errDesc.includes("state") ? "Google Sign-In expired — please tap Continue with Google again" : `Google Sign-In error: ${errDesc}`;
+      showToast(friendly);
+    }
     return;
   }
   const supaToken = params.get("access_token");
