@@ -584,11 +584,11 @@ async function loadCanteens() {
       fastestPill.textContent = `Fastest: ${fastest.name} (~${fastest.estimated_wait_mins}m)`;
     }
     const active = canteens.find((c) => c.id === selectedCanteenId);
-    if (active) {
-      document.getElementById("selected-canteen-badge").textContent =
-        `${active.name} · ~${active.estimated_wait_mins}m wait`;
-      update3DAccentForCanteen();
+    const selBadge = document.getElementById("selected-canteen-badge");
+    if (active && selBadge) {
+      selBadge.textContent = `${active.name} · ~${active.estimated_wait_mins}m wait`;
     }
+    if (active) update3DAccentForCanteen();
   } catch (err) {
     showToast(err.message);
   }
@@ -630,11 +630,11 @@ async function selectCanteen(cid) {
   selectedCanteenId = cid;
   renderCanteenStrip();
   const active = canteens.find((c) => c.id === selectedCanteenId);
-  if (active) {
-    document.getElementById("selected-canteen-badge").textContent =
-      `${active.name} · ~${active.estimated_wait_mins}m wait`;
-    update3DAccentForCanteen();
+  const selBadge = document.getElementById("selected-canteen-badge");
+  if (active && selBadge) {
+    selBadge.textContent = `${active.name} · ~${active.estimated_wait_mins}m wait`;
   }
+  if (active) update3DAccentForCanteen();
   await loadMenu();
 }
 
