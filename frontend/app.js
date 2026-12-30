@@ -18,14 +18,14 @@ let authToken = localStorage.getItem(STORAGE_TOKEN) || "";
 let currentUser = safeParseJson(localStorage.getItem(STORAGE_USER), null);
 let cart = safeParseJson(localStorage.getItem(STORAGE_CART), { canteenId: null, canteenName: "", items: {} });
 
-let canteens = [];
-let selectedCanteenId = null;
+let canteens = safeParseJson(localStorage.getItem("sch_canteens"), []);
+let selectedCanteenId = canteens.length ? canteens[0].id : null;
 let selectedCategory = "All";
 let vegOnly = false;
 let rescueOnly = false;
 let budgetMax = 0;
 let activeGroup = null;
-let allMenuCache = [];
+let allMenuCache = safeParseJson(localStorage.getItem("sch_menu"), []);
 let menuItems = [];
 let myOrders = [];
 let lastKnownStatuses = {};
@@ -81,38 +81,38 @@ async function apiFetch(path, options = {}) {
 function getItemImage(item) {
   if (item.image_url) return item.image_url;
   const n = (item.name || "").toLowerCase();
-  if (n.includes("idli")) return "/static/assets/items/idli.svg";
-  if (n.includes("parota") || n.includes("paratha")) return "/static/assets/items/parota.svg";
-  if (n.includes("vada")) return "/static/assets/items/vada.svg";
-  if (n.includes("bonda")) return "/static/assets/items/bonda.svg";
-  if (n.includes("chapati") || n.includes("roti")) return "/static/assets/items/chapati.svg";
-  if (n.includes("non-veg meals") || n.includes("non veg meals")) return "/static/assets/items/nonveg_meals.svg";
-  if (n.includes("meals") || n.includes("thali")) return "/static/assets/items/meals.svg";
-  if (n.includes("puff")) return "/static/assets/items/puff.svg";
-  if (n.includes("samosa")) return "/static/assets/items/samosa.svg";
-  if (n.includes("roll")) return "/static/assets/items/roll.svg";
-  if (n.includes("cake") || n.includes("pastry")) return "/static/assets/items/cake.svg";
-  if (n.includes("chocolate")) return "/static/assets/items/chocolate.svg";
-  if (n.includes("cool drink") || n.includes("soda") || n.includes("cola")) return "/static/assets/items/cooldrink.svg";
-  if (n.includes("ice cream") || n.includes("icecream")) return "/static/assets/items/icecream.svg";
-  if (n.includes("fried rice") || n.includes("rice")) return "/static/assets/items/fried_rice.svg";
-  if (n.includes("noodles")) return "/static/assets/items/noodles.svg";
-  if (n.includes("mango")) return "/static/assets/items/mango_shake.svg";
-  if (n.includes("milkshake") || n.includes("shake")) return "/static/assets/items/milkshake.svg";
-  if (n.includes("juice")) return "/static/assets/items/juice.svg";
-  if (n.includes("biscuit")) return "/static/assets/items/biscuits.svg";
-  if (n.includes("stationary") || n.includes("pen") || n.includes("book")) return "/static/assets/items/stationary.svg";
-  if (n.includes("veg biryani")) return "/static/assets/items/veg_biryani.svg";
-  if (n.includes("biryani")) return "/static/assets/items/biryani.svg";
-  if (n.includes("manchuria")) return "/static/assets/items/manchuria.svg";
+  if (n.includes("idli")) return "/static/assets/items/idli.jpg";
+  if (n.includes("parota") || n.includes("paratha")) return "/static/assets/items/parota.jpg";
+  if (n.includes("vada")) return "/static/assets/items/vada.jpg";
+  if (n.includes("bonda")) return "/static/assets/items/bonda.jpg";
+  if (n.includes("chapati") || n.includes("roti")) return "/static/assets/items/chapati.jpg";
+  if (n.includes("non-veg meals") || n.includes("non veg meals")) return "/static/assets/items/nonveg_meals.jpg";
+  if (n.includes("meals") || n.includes("thali")) return "/static/assets/items/meals.jpg";
+  if (n.includes("puff")) return "/static/assets/items/puff.jpg";
+  if (n.includes("samosa")) return "/static/assets/items/samosa.jpg";
+  if (n.includes("roll")) return "/static/assets/items/roll.jpg";
+  if (n.includes("cake") || n.includes("pastry")) return "/static/assets/items/cake.jpg";
+  if (n.includes("chocolate")) return "/static/assets/items/chocolate.jpg";
+  if (n.includes("cool drink") || n.includes("soda") || n.includes("cola")) return "/static/assets/items/cooldrink.jpg";
+  if (n.includes("ice cream") || n.includes("icecream")) return "/static/assets/items/icecream.jpg";
+  if (n.includes("fried rice") || n.includes("rice")) return "/static/assets/items/fried_rice.jpg";
+  if (n.includes("noodles")) return "/static/assets/items/noodles.jpg";
+  if (n.includes("mango")) return "/static/assets/items/mango_shake.jpg";
+  if (n.includes("milkshake") || n.includes("shake")) return "/static/assets/items/milkshake.jpg";
+  if (n.includes("juice")) return "/static/assets/items/juice.jpg";
+  if (n.includes("biscuit")) return "/static/assets/items/biscuits.jpg";
+  if (n.includes("stationary") || n.includes("pen") || n.includes("book")) return "/static/assets/items/stationary.jpg";
+  if (n.includes("veg biryani")) return "/static/assets/items/veg_biryani.jpg";
+  if (n.includes("biryani")) return "/static/assets/items/biryani.jpg";
+  if (n.includes("manchuria")) return "/static/assets/items/manchuria.jpg";
 
   const cat = (item.category || "").toLowerCase();
-  if (cat === "tiffins") return "/static/assets/items/idli.svg";
-  if (cat === "meals") return "/static/assets/items/meals.svg";
-  if (cat === "biryani") return "/static/assets/items/biryani.svg";
-  if (cat === "juice") return "/static/assets/items/juice.svg";
-  if (cat === "fast foods") return "/static/assets/items/noodles.svg";
-  if (cat === "snacks") return "/static/assets/items/samosa.svg";
+  if (cat === "tiffins") return "/static/assets/items/idli.jpg";
+  if (cat === "meals") return "/static/assets/items/meals.jpg";
+  if (cat === "biryani") return "/static/assets/items/biryani.jpg";
+  if (cat === "juice") return "/static/assets/items/juice.jpg";
+  if (cat === "fast foods") return "/static/assets/items/noodles.jpg";
+  if (cat === "snacks") return "/static/assets/items/samosa.jpg";
   return null;
 }
 
@@ -294,13 +294,18 @@ async function initStudentPage() {
   update3DToggleLabel();
   updateAuthButton();
   setupFrontGate();
-  const dataPromise = Promise.all([loadCanteens(), loadMenu()]);
+  if (canteens.length) renderCanteenStrip();
+  if (allMenuCache.length && selectedCanteenId) renderFilteredMenu();
+  const dataPromise = Promise.all([loadCanteens(), loadMenu(true)]);
   if (isOAuthReturn) {
     await handleGoogleOAuthCallback();
     document.documentElement.classList.remove("oauth-completing");
   }
   applyStudentGateVisibility();
   await dataPromise;
+  if (!menuItems.length && allMenuCache.length && selectedCanteenId) {
+    renderFilteredMenu();
+  }
   initCampus3D();
   renderCartBar();
   if (authToken && currentUser?.role === "student") {
@@ -699,10 +704,14 @@ function renderPaymentsSummary() {
 async function loadCanteens() {
   try {
     canteens = await apiFetch("/api/canteens");
+    localStorage.setItem("sch_canteens", JSON.stringify(canteens));
     if (!selectedCanteenId && canteens.length) {
       selectedCanteenId = canteens[0].id;
     }
     renderCanteenStrip();
+    if (allMenuCache.length && selectedCanteenId) {
+      renderFilteredMenu();
+    }
     const openCanteens = canteens.filter((c) => c.is_open);
     const fastest = openCanteens.sort((a, b) => a.estimated_wait_mins - b.estimated_wait_mins)[0];
     const fastestPill = document.getElementById("fastest-canteen-pill");
@@ -764,23 +773,28 @@ async function selectCanteen(cid) {
   await loadMenu();
 }
 
+function renderFilteredMenu() {
+  if (!selectedCanteenId || !allMenuCache.length) return;
+  const q = (document.getElementById("search-input")?.value || "").trim().toLowerCase();
+  menuItems = allMenuCache.filter((m) => {
+    if (m.canteen_id !== selectedCanteenId) return false;
+    if (selectedCategory !== "All" && m.category !== selectedCategory) return false;
+    if (vegOnly && !m.is_veg) return false;
+    if (rescueOnly && !m.is_rescue) return false;
+    if (budgetMax > 0 && (m.effective_price ?? m.price) > budgetMax) return false;
+    if (q && !m.name.toLowerCase().includes(q)) return false;
+    return true;
+  });
+  renderMenuGrid();
+}
+
 async function loadMenu(forceFetch = false) {
-  if (!selectedCanteenId) return;
   try {
     if (forceFetch || !allMenuCache.length) {
       allMenuCache = await apiFetch("/api/menu");
+      localStorage.setItem("sch_menu", JSON.stringify(allMenuCache));
     }
-    const q = (document.getElementById("search-input").value || "").trim().toLowerCase();
-    menuItems = allMenuCache.filter((m) => {
-      if (m.canteen_id !== selectedCanteenId) return false;
-      if (selectedCategory !== "All" && m.category !== selectedCategory) return false;
-      if (vegOnly && !m.is_veg) return false;
-      if (rescueOnly && !m.is_rescue) return false;
-      if (budgetMax > 0 && (m.effective_price ?? m.price) > budgetMax) return false;
-      if (q && !m.name.toLowerCase().includes(q)) return false;
-      return true;
-    });
-    renderMenuGrid();
+    renderFilteredMenu();
   } catch (err) {
     showToast(err.message);
   }
