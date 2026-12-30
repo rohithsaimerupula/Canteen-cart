@@ -237,9 +237,27 @@ async function initStudentPage() {
     e.target.textContent = soundEnabled ? "Chime: ON" : "Chime: OFF";
   });
 
-  // Tabs
-  document.getElementById("tab-menu").addEventListener("click", () => switchTab("menu"));
-  document.getElementById("tab-tracker").addEventListener("click", () => switchTab("tracker"));
+  // Topbar Navigation & Profile Tabs
+  document.getElementById("nav-menu-btn")?.addEventListener("click", () => switchTab("menu"));
+  document.getElementById("nav-orders-btn")?.addEventListener("click", () => switchTab("profile", "orders"));
+  document.getElementById("nav-offers-btn")?.addEventListener("click", () => {
+    switchTab("menu");
+    rescueOnly = !rescueOnly;
+    document.getElementById("rescue-only-btn")?.classList.toggle("btn-accent", rescueOnly);
+    document.getElementById("nav-offers-btn")?.classList.toggle("active", rescueOnly);
+    loadMenu();
+  });
+  document.getElementById("profile-logout-btn")?.addEventListener("click", () => {
+    clearSession();
+    updateAuthButton();
+    applyStudentGateVisibility();
+    myOrders = [];
+    renderOrdersTracker();
+    showToast("Signed out");
+  });
+  document.querySelectorAll(".profile-nav-item").forEach((btn) => {
+    btn.addEventListener("click", () => switchProfileSubtab(btn.dataset.ptab));
+  });
 
   // Filters
   document.getElementById("search-input").addEventListener("input", loadMenu);
@@ -365,15 +383,35 @@ function update3DToggleLabel() {
   if (btn) btn.textContent = document.body.classList.contains("lite-mode") ? "3D: LITE" : "3D: ON";
 }
 
-function switchTab(tab) {
+function switchTab(tab, profileSub = "orders") {
   const isMenu = tab === "menu";
-  document.getElementById("tab-menu").classList.toggle("active", isMenu);
-  document.getElementById("tab-tracker").classList.toggle("active", !isMenu);
-  document.getElementById("view-menu").classList.toggle("hidden", !isMenu);
-  document.getElementById("view-tracker").classList.toggle("hidden", isMenu);
-  if (!isMenu && authToken && currentUser?.role === "student") {
-    loadMyOrders();
+  document.getElementById("nav-menu-btn")?.classList.toggle("active", isMenu);
+  document.getElementById("nav-orders-btn")?.classList.toggle("active", !isMenu);
+  document.getElementById("canteens-section")?.classList.toggle("hidden", !isMenu);
+  document.getElementById("view-menu")?.classList.toggle("hidden", !isMenu);
+  document.getElementById("view-profile")?.classList.toggle("hidden", isMenu);
+  if (!isMenu) {
+    updateProfileHeader();
+    switchProfileSubtab(profileSub);
+    if (authToken && currentUser?.role === "student") loadMyOrders();
   }
+}
+
+function updateProfileHeader() {
+  const pn = document.getElementById("profile-name");
+  const pe = document.getElementById("profile-email");
+  if (pn && currentUser) pn.textContent = currentUser.name;
+  if (pe && currentUser) pe.textContent = currentUser.email;
+}
+
+function switchProfileSubtab(sub) {
+  document.querySelectorAll(".profile-nav-item").forEach((b) => {
+    b.classList.toggle("active", b.dataset.ptab === sub);
+  });
+  ["orders", "favourites", "payments", "settings"].forEach((id) => {
+    document.getElementById(`ptab-${id}`)?.classList.toggle("hidden", id !== sub);
+  });
+  if (sub === "favourites") renderFavourites();
 }
 
 async function loadCanteens() {
@@ -403,25 +441,30 @@ async function loadCanteens() {
 function renderCanteenStrip() {
   const strip = document.getElementById("canteen-strip");
   if (!strip) return;
+  const fastestId = [...canteens].filter((c) => c.is_open).sort((a, b) => a.estimated_wait_mins - b.estimated_wait_mins)[0]?.id;
   strip.innerHTML = canteens
     .map((c) => {
-      const loadPct = Math.min(100, Math.max(12, c.active_orders * 18));
-      const barColor = c.active_orders >= 5 ? "var(--red)" : c.active_orders >= 2 ? "var(--amber)" : "var(--green)";
-      return `<button class="canteen-card ${c.id === selectedCanteenId ? "active" : ""}" data-cid="${c.id}" type="button">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
-          <div class="canteen-card-title">${c.name}</div>
-          <span class="pill ${c.is_open ? "pill-ready" : "pill-cancelled"}">${c.is_open ? "OPEN" : "CLOSED"}</span>
+      const media = CANTEEN_MEDIA[c.id];
+      const photo = media?.photos?.[0];
+      const isSel = c.id === selectedCanteenId;
+      return `<button class="swiggy-canteen-card ${isSel ? "active" : ""}" data-cid="${c.id}" type="button">
+        <div class="swiggy-photo-box">
+          ${photo ? `<img src="${photo}" alt="${c.name}" decoding="async" />` : `<div class="swiggy-photo-fallback">${c.name}</div>`}
+          <div class="swiggy-photo-overlay">
+            <span>${c.id === fastestId ? "FASTEST QUEUE" : c.is_open ? "OPEN NOW" : "CLOSED"}</span>
+            <span>${c.available_items} ITEMS</span>
+          </div>
         </div>
-        <div class="canteen-card-loc">${c.location}</div>
-        <div class="queue-meter"><div class="queue-meter-fill" style="width:${loadPct}%;background:${barColor};"></div></div>
-        <div class="canteen-card-meta">
-          <span>${c.active_orders} in queue · ~${c.estimated_wait_mins}m</span>
-          <span>${c.available_items} items</span>
+        <div class="swiggy-card-title">${c.name}</div>
+        <div class="swiggy-card-rating">
+          <span class="star-dot">★</span>
+          <span>~${c.estimated_wait_mins} mins · ${c.active_orders} in queue</span>
         </div>
+        <div class="swiggy-card-sub">${c.location}</div>
       </button>`;
     })
     .join("");
-  strip.querySelectorAll(".canteen-card").forEach((btn) => {
+  strip.querySelectorAll(".swiggy-canteen-card").forEach((btn) => {
     btn.addEventListener("click", () => selectCanteen(Number(btn.dataset.cid)));
   });
 }
@@ -477,9 +520,12 @@ function renderMenuGrid() {
           ${item.image_url ? `<img src="${item.image_url}" alt="${item.name}" />` : categorySvg(item.category)}
         </div>
         <div class="menu-body">
-          <div class="menu-title-row">
-            <span class="veg-badge ${item.is_veg ? "" : "non-veg"}" title="${item.is_veg ? "Veg" : "Non-Veg"}"></span>
-            <span>${item.name}</span>
+          <div class="menu-title-row" style="justify-content:space-between;">
+            <span style="display:flex;align-items:center;gap:6px;min-width:0;">
+              <span class="veg-badge ${item.is_veg ? "" : "non-veg"}" title="${item.is_veg ? "Veg" : "Non-Veg"}"></span>
+              <span>${item.name}</span>
+            </span>
+            <button class="fav-btn" type="button" onclick="toggleFavourite(${item.id})" title="Save to Favourites">${favouriteIds.has(item.id) ? "❤️" : "🤍"}</button>
           </div>
           <div class="menu-sub-row">
             <span>${item.category} · ${item.canteen_name}</span>
@@ -664,7 +710,7 @@ async function placeOrder() {
     showToast(`Order placed! Token: ${order.token_code}`);
     await loadMenu(true);
     await loadMyOrders();
-    switchTab("tracker");
+    switchTab("profile", "orders");
   } catch (err) {
     showToast(err.message);
   } finally {
@@ -824,12 +870,49 @@ function renderOrdersTracker() {
   });
 }
 
-// Auth Modal
+// Auth Modal & Profile Button
+let favouriteIds = new Set(JSON.parse(localStorage.getItem("sch_favs") || "[]"));
+
+window.toggleFavourite = function (itemId) {
+  if (favouriteIds.has(itemId)) favouriteIds.delete(itemId);
+  else favouriteIds.add(itemId);
+  localStorage.setItem("sch_favs", JSON.stringify([...favouriteIds]));
+  renderMenuGrid();
+  renderFavourites();
+};
+
+function renderFavourites() {
+  const el = document.getElementById("favourites-list");
+  if (!el) return;
+  const favItems = allMenuCache.filter((m) => favouriteIds.has(m.id));
+  if (!favItems.length) {
+    el.innerHTML = `<div style="color:var(--muted);font-size:13px;">Tap ♥ on any food item to save it here for quick access.</div>`;
+    return;
+  }
+  el.innerHTML = favItems
+    .map(
+      (item) => `<div class="menu-card">
+        <div class="menu-body">
+          <div class="menu-title-row">
+            <span class="veg-badge ${item.is_veg ? "" : "non-veg"}"></span>
+            <span>${item.name}</span>
+          </div>
+          <div class="menu-sub-row"><span>${item.canteen_name}</span><span class="mono">₹${item.effective_price.toFixed(0)}</span></div>
+          <div class="menu-foot">
+            <button class="btn btn-sm btn-primary" type="button" onclick="selectCanteen(${item.canteen_id}); switchTab('menu'); updateCartItem(${item.id}, 1);">+ Add to Tray</button>
+            <button class="fav-btn" type="button" onclick="toggleFavourite(${item.id})">❤️</button>
+          </div>
+        </div>
+      </div>`
+    )
+    .join("");
+}
+
 function updateAuthButton() {
   const btn = document.getElementById("auth-btn");
   if (!btn) return;
   if (authToken && currentUser?.role === "student") {
-    btn.textContent = `${currentUser.name.split(" ")[0]} (Logout)`;
+    btn.textContent = `👤 ${currentUser.name.split(" ")[0]}`;
   } else {
     btn.textContent = "Student Login";
   }
@@ -842,12 +925,7 @@ function setupAuthModal() {
 
   authBtn.addEventListener("click", () => {
     if (authToken && currentUser?.role === "student") {
-      clearSession();
-      updateAuthButton();
-      applyStudentGateVisibility();
-      myOrders = [];
-      renderOrdersTracker();
-      showToast("Logged out");
+      switchTab("profile", "orders");
     } else {
       modal.classList.add("open");
     }
@@ -1288,7 +1366,7 @@ function setupGroupOrdering() {
       renderMenuGrid();
       showToast(`Group order placed! Token: ${order.token_code}`);
       await loadMyOrders();
-      switchTab("tracker");
+      switchTab("profile", "orders");
     } catch (err) {
       showToast(err.message);
     }

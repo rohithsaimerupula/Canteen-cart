@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/static/styles.css?v=26" />
+  <link rel="stylesheet" href="/static/styles.css?v=27" />
 </head>
 <body data-page="student">
   <!-- Editorial Opening Intro Splash -->
@@ -98,48 +98,25 @@
           <span class="brand-sub">VIIT Duvvada</span>
         </span>
       </a>
-      <div class="topbar-actions">
-        <button id="toggle-3d-btn" class="btn btn-sm btn-ghost" type="button">3D: ON</button>
-        <button id="toggle-sound-btn" class="btn btn-sm btn-ghost" type="button">Chime: ON</button>
-        <button id="auth-btn" class="btn btn-sm btn-primary" type="button">Student Login</button>
-      </div>
+      <nav class="topbar-actions">
+        <button id="nav-menu-btn" class="nav-link active" type="button">Menu</button>
+        <button id="nav-offers-btn" class="nav-link" type="button">Offers <span class="nav-new">NEW</span></button>
+        <button id="group-order-btn" class="nav-link" type="button">Group Order</button>
+        <button id="nav-orders-btn" class="nav-link" type="button">Orders <span id="tracker-count" class="mono">(0)</span></button>
+        <button id="auth-btn" class="btn btn-sm btn-primary" type="button">Profile</button>
+      </nav>
     </div>
   </header>
 
   <main class="container">
-    <!-- Sleek Campus Hub Hero -->
-    <section class="campus-hero">
-      <div class="campus-hero-head">
-        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-          <span class="live-dot"></span>
-          <strong style="font-size: 15px;color:#fff;">VIIT Live Campus Break Pulse</strong>
-          <span id="fastest-canteen-pill" class="pill" style="background:rgba(255,255,255,0.16);color:#d8f3dc;border:1px solid rgba(255,255,255,0.22);">Checking fastest queue...</span>
-        </div>
-        <span id="selected-canteen-badge" class="pill mono" style="background:rgba(255,255,255,0.14);color:#fff;">Loading...</span>
+    <!-- Swiggy-Style Photo-First Campus Canteen Cards -->
+    <section id="canteens-section" class="canteens-section">
+      <div class="section-head">
+        <h2 style="font-size:20px;font-weight:800;letter-spacing:-0.02em;">Campus Canteens at VIIT Duvvada</h2>
+        <span id="fastest-canteen-pill" class="pill pill-ready">Checking queues...</span>
       </div>
-
-      <div class="hero-split">
-        <div id="campus-3d-wrap" class="campus-3d-stage">
-          <img id="canteen-photo" class="cine-media cine-kenburns" alt="Annapurna Canteen People-Free View" />
-          <div id="canteen-placeholder" class="cine-placeholder hidden"></div>
-          <div class="cine-overlay">
-            <div>
-              <span id="hero-3d-canteen-name" class="mono" style="font-weight:800;font-size:13px;letter-spacing:0.04em;">ANNAPURNA CANTEEN</span>
-            </div>
-            <div style="display:flex;gap:6px;">
-              <button id="switch-angle-btn" class="btn btn-sm" style="background:rgba(255,255,255,0.92);min-height:28px;padding:3px 9px;font-size:11px;" type="button">Next Angle</button>
-            </div>
-          </div>
-        </div>
-        <div id="canteen-strip" class="canteen-strip"></div>
-      </div>
+      <div id="canteen-strip" class="swiggy-canteen-grid"></div>
     </section>
-
-    <!-- View Tabs -->
-    <div class="view-tabs">
-      <button id="tab-menu" class="tab-btn active" type="button">Browse Menu</button>
-      <button id="tab-tracker" class="tab-btn" type="button">Live Order Tracker <span id="tracker-count" class="mono">(0)</span></button>
-    </div>
 
     <!-- MENU VIEW -->
     <section id="view-menu">
@@ -158,7 +135,6 @@
             <span class="veg-badge"></span> Veg Only
           </button>
           <button id="rescue-only-btn" class="btn btn-ghost" type="button">Food Rescue</button>
-          <button id="group-order-btn" class="btn btn-primary" type="button">Group Order</button>
         </div>
         <div id="active-group-banner" class="banner-alert hidden" style="margin:0;background:var(--blue-bg);border-color:var(--blue);color:var(--blue);">
           <span id="active-group-text">Group Mode Active</span>
@@ -181,13 +157,63 @@
       <div id="menu-grid" class="menu-grid"></div>
     </section>
 
-    <!-- ORDER TRACKER VIEW -->
-    <section id="view-tracker" class="hidden">
-      <div id="ready-alert-banner" class="banner-alert hidden">
-        <span>Your order is READY at the counter! Show your QR Token Pass.</span>
-        <span class="mono">READY</span>
+    <!-- MY ACCOUNT / PROFILE & ORDERS VIEW (Swiggy-style) -->
+    <section id="view-profile" class="hidden">
+      <div class="profile-banner">
+        <div class="profile-banner-inner">
+          <div>
+            <h2 id="profile-name" style="font-size:24px;font-weight:800;letter-spacing:0.01em;text-transform:uppercase;">STUDENT</h2>
+            <div id="profile-email" style="font-size:13px;opacity:0.88;margin-top:2px;">student@viit.edu</div>
+          </div>
+          <button id="profile-logout-btn" class="btn btn-sm" style="background:transparent;color:#fff;border-color:rgba(255,255,255,0.5);" type="button">SIGN OUT</button>
+        </div>
       </div>
-      <div id="orders-list"></div>
+
+      <div class="profile-card">
+        <aside class="profile-sidebar">
+          <button class="profile-nav-item active" data-ptab="orders" type="button">Orders</button>
+          <button class="profile-nav-item" data-ptab="favourites" type="button">Favourites</button>
+          <button class="profile-nav-item" data-ptab="payments" type="button">Payments</button>
+          <button class="profile-nav-item" data-ptab="settings" type="button">Settings</button>
+        </aside>
+
+        <div class="profile-content">
+          <div id="ptab-orders">
+            <div id="ready-alert-banner" class="banner-alert hidden">
+              <span>Your order is READY at the counter! Show your QR Token Pass.</span>
+              <span class="mono">READY</span>
+            </div>
+            <div id="orders-list"></div>
+          </div>
+
+          <div id="ptab-favourites" class="hidden">
+            <h3 style="font-size:16px;margin-bottom:10px;">Your Favourite Items</h3>
+            <div id="favourites-list" class="menu-grid"></div>
+          </div>
+
+          <div id="ptab-payments" class="hidden">
+            <h3 style="font-size:16px;margin-bottom:8px;">Payment Mode</h3>
+            <div class="panel" style="background:var(--amber-bg);border-color:#f59e0b55;color:var(--amber);">
+              <strong>Simulated / Recorded Payment — No Live Charge</strong>
+              <p style="font-size:13px;margin-top:6px;">This campus prototype records order totals safely without processing real cards or UPI.</p>
+            </div>
+          </div>
+
+          <div id="ptab-settings" class="hidden">
+            <h3 style="font-size:16px;margin-bottom:12px;">App Preferences</h3>
+            <div style="display:flex;flex-direction:column;gap:12px;max-width:340px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;border:1px solid var(--border);padding:12px;border-radius:12px;">
+                <span style="font-size:13px;font-weight:600;">Visual Effects (3D / Lite)</span>
+                <button id="toggle-3d-btn" class="btn btn-sm btn-ghost" type="button">3D: ON</button>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;border:1px solid var(--border);padding:12px;border-radius:12px;">
+                <span style="font-size:13px;font-weight:600;">Ready Pickup Chime</span>
+                <button id="toggle-sound-btn" class="btn btn-sm btn-ghost" type="button">Chime: ON</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
     </section>
   </main>
 
@@ -301,6 +327,6 @@
   <div id="toast" class="toast"></div>
 
   <script src="/static/vendor/three.min.js"></script>
-  <script src="/static/app.js?v=26"></script>
+  <script src="/static/app.js?v=27"></script>
 </body>
 </html>
