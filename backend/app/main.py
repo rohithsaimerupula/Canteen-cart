@@ -215,7 +215,8 @@ def health_check(db: Session = Depends(get_db)):
     try:
         db.execute(text("SELECT 1"))
     except Exception as exc:
-        db_status = f"error: {type(exc).__name__}"
+        msg = str(exc).splitlines()[0][:180]
+        db_status = f"error: {type(exc).__name__}: {msg}"
     return {
         "status": "ok",
         "frontend_exists": FRONTEND_DIR.exists(),
