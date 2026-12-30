@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/static/styles.css?v=30" />
+  <link rel="stylesheet" href="/static/styles.css?v=37" />
 </head>
 <body data-page="student">
   <!-- Editorial Opening Intro Splash -->
@@ -106,6 +106,7 @@
         <button id="nav-offers-btn" class="nav-link" type="button">Offers <span class="nav-new">NEW</span></button>
         <button id="group-order-btn" class="nav-link" type="button">Group Order</button>
         <button id="nav-orders-btn" class="nav-link" type="button">Orders <span id="tracker-count" class="mono">(0)</span></button>
+        <button id="toggle-sound-btn" class="btn btn-sm btn-ghost" type="button">Chime: ON</button>
         <button id="auth-btn" class="btn btn-sm btn-primary" type="button">Profile</button>
       </nav>
     </div>
@@ -220,10 +221,6 @@
               <div style="display:flex;justify-content:space-between;align-items:center;border:1px solid var(--border);padding:12px;border-radius:12px;">
                 <span style="font-size:13px;font-weight:600;">Visual Effects (3D / Lite)</span>
                 <button id="toggle-3d-btn" class="btn btn-sm btn-ghost" type="button">3D: ON</button>
-              </div>
-              <div style="display:flex;justify-content:space-between;align-items:center;border:1px solid var(--border);padding:12px;border-radius:12px;">
-                <span style="font-size:13px;font-weight:600;">Ready Pickup Chime</span>
-                <button id="toggle-sound-btn" class="btn btn-sm btn-ghost" type="button">Chime: ON</button>
               </div>
             </div>
           </div>
@@ -350,6 +347,6 @@
   <div id="toast" class="toast"></div>
 
   <script src="/static/vendor/three.min.js"></script>
-  <script src="/static/app.js?v=35"></script>
+  <script src="/static/app.js?v=37"></script>
 </body>
 </html>
